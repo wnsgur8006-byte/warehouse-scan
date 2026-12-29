@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>창고 스캔</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="창고 스캔">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--soft:#6b6b6b;--line:#e3e3e3;--cell:#efefef;--wall:#fafafa;--hit:#111;--put:#0b8457;--in1:#d5ecdf;--in2:#93cfb2;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,p{margin:0}button,input{font:inherit;letter-spacing:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg.i{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:square}
+.w{max-width:560px;margin:auto;padding-inline:20px}
+
+/* 위: 제목과 찾기 */
+header{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:var(--top)}
+#nav{display:grid;grid-template-columns:1fr 1.35fr 1fr 1fr;max-width:560px;margin:auto;padding-inline:8px}
+#nav button{height:52px;font-size:18px;font-weight:500;color:var(--soft)}#nav [aria-current=page]{font-weight:800;color:var(--ink)}
+#back{width:40px;height:52px;margin-left:-10px;display:grid;place-items:center}
+#form{display:flex;align-items:center;gap:6px;border-bottom:2px solid var(--ink);margin-inline:20px;max-width:520px}
+@media(min-width:560px){#form{margin-inline:auto}}
+#q{flex:1;height:52px;border:0;border-radius:0;outline:0;background:none;font-size:18px;font-weight:500;padding:0}#q::placeholder{color:#8a8a8a;font-weight:400}
+#form button:last-child{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center}
+
+/* 비추는 곳 */
+#scan{position:sticky;top:0;z-index:3;background:#000;color:#fff;overflow:hidden;height:calc(var(--top) + clamp(230px,40dvh,340px))}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#box{position:absolute;inset:calc(var(--top) + 50px) 24px 50px;max-width:480px;margin:auto;filter:drop-shadow(0 0 2px #000)}
+#box::before{content:"";position:absolute;inset:0;border:3px solid #fff;-webkit-mask:var(--m);mask:var(--m);--g:conic-gradient(#000 0 0);--m:var(--g) 0 0/26px 26px no-repeat,var(--g) 100% 0/26px 26px no-repeat,var(--g) 0 100%/26px 26px no-repeat,var(--g) 100% 100%/26px 26px no-repeat}
+#box::after{content:"";position:absolute;left:14px;right:14px;top:50%;height:2px;background:#fff}
+#box.ok::before{-webkit-mask:none;mask:none;background:#ffffff59}#box.ok::after{background:#fff}
+#hint{position:absolute;left:0;right:0;bottom:0;padding:7px 16px 8px;background:#000000b3;text-align:center;font-size:15px;font-weight:500}
+.tool{position:absolute;top:calc(var(--top) + 6px);min-width:48px;height:40px;display:flex;align-items:center;justify-content:center;gap:4px;background:#000000b3;font-size:16px;font-weight:600}#x{left:12px;padding:0 14px 0 8px}#lamp{right:12px}#lamp[aria-pressed=true]{color:#000;background:#fff}
+
+/* 결과 */
+main{padding:22px 0 calc(104px + var(--bot))}
+.res{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.bin{font-weight:600;color:var(--hit);line-height:1.2;letter-spacing:-.02em;font-size:30px}.bin.m{font-size:26px}.bin.s{font-size:22px}
+.bins{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:4px;align-items:baseline}.lb{font-size:14px;color:var(--soft)}.bin2{font-size:20px;font-weight:500;color:#555;line-height:1.3}.bin8{font-size:17px;font-weight:500;color:#555;line-height:1.3}.bin8 span{margin-left:8px;padding:1px 6px;border:1px solid #9a9a9a;font-size:13px;color:var(--ink);white-space:nowrap}.nil{font-size:17px;color:#767676;line-height:1.3}
+.qty{flex:none;text-align:right;line-height:1.3}.qty b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em}.qty b small{font-size:16px;font-weight:500;margin-left:2px}.qty span{font-size:14px;color:var(--soft)}
+.code{font-size:18px;font-weight:600;margin-top:16px;letter-spacing:0}.name{font-size:16px}.sub{color:var(--soft);font-size:15px;margin-top:2px}
+.plan{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.hd{display:flex;justify-content:space-between;align-items:center;min-height:28px}h2{font-size:15px;font-weight:600}.hd button{color:var(--soft);font-size:15px;min-height:44px;margin-block:-8px;padding-left:16px}
+.msg{color:var(--soft);font-size:16px}.msg.t{padding-top:26px;text-align:center}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
+.row>span{flex:1}.row strong{display:block;font-weight:600;font-size:16px}.row small{display:block;font-size:14px;color:var(--soft);line-height:1.35}
+.row em{flex:none;max-width:42%;font-style:normal;font-weight:600;font-size:18px;color:var(--hit);text-align:right;line-height:1.2}.row em.t{font-size:15px;font-weight:500}.row em.b2{color:#555;font-size:17px;font-weight:700}.row em.no{color:var(--soft)}
+#no{margin-bottom:18px;padding:14px 16px;background:#f3f3f3;font-size:15px}
+.two{display:flex;gap:8px;margin-bottom:22px}.two>*{flex:1;display:grid;place-content:center;min-height:48px;border:1px solid var(--ink);font-weight:600;font-size:15px;position:relative;cursor:pointer}.two input{position:absolute;inset:0;opacity:0;width:100%}
+
+/* 아래: 누를 것은 하나 */
+#foot{position:fixed;inset:auto 0 0;z-index:4;background:var(--bg);padding:10px 20px calc(14px + var(--bot))}
+#go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:520px;margin:auto;height:60px;background:var(--ink);color:#fff;font-size:19px;font-weight:700}#go:active{background:#333}
+[data-v=scan] header,[data-v=scan] #foot{display:none}[data-v=scan] main{padding-bottom:calc(24px + var(--bot))}
+[data-v=home] #back,[data-v=home]:not([data-tab=find]) #form{display:none}
+
+/* 컬러별, 사이즈별 재고 */
+.sku{margin-top:16px;overflow-x:auto;overscroll-behavior-x:contain}.sku table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.sku caption{text-align:left;font-size:14px;color:var(--soft);padding-bottom:4px}.sku :is(th,td){padding:8px 3px;min-width:33px;text-align:center;font-weight:400;border-bottom:1px solid var(--line);white-space:nowrap}
+.sku thead th{font-size:13px;color:var(--soft)}.sku :is(th,td):first-child{position:sticky;left:0;background:var(--bg);text-align:left;white-space:normal;min-width:86px;max-width:112px;padding-left:0;font-size:14px;line-height:1.3}
+.sku :is(th,td):last-child{position:sticky;right:0;background:var(--bg);text-align:right;padding-right:0;padding-left:8px;font-weight:600}.sku .z{color:#a0a0a0}.sku tfoot :is(th,td){border-bottom:0;font-weight:600}.sku .at{color:var(--ink);font-weight:600}.sku td.me{background:var(--ink);color:#fff;font-weight:600}
+/* 적재, 회전, 도면 */
+.gap{margin-top:20px}.big{font-size:23px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
+.seg{display:flex;gap:22px;margin-top:14px;border-bottom:1px solid var(--line)}.seg button{min-height:46px;font-size:16px;font-weight:500;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px}.seg [aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin-top:30px;padding-bottom:8px;border-bottom:1px solid var(--ink)}.grp span{font-size:14px;color:var(--soft)}
+.job{margin-top:20px;border-top:2px solid var(--ink);padding-top:12px}.job+.job{margin-top:26px}
+.jh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.jh h2{font-size:18px;font-weight:800}.jh span{flex:none;font-size:15px;color:var(--soft)}
+.tag{display:inline-block;margin-left:8px;padding:0 7px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;line-height:21px;vertical-align:1px}
+.row em small{font-weight:500;margin-top:2px}.row small.ok{color:var(--put);font-weight:600}.row small.bad{color:var(--hit);font-weight:600}
+.st{display:grid;grid-template-columns:72px 1fr 1fr;gap:8px;margin-top:12px}.st>*{height:58px;border:1px solid #9a9a9a;border-radius:0;font-size:28px;text-align:center;background:none;width:100%}.st input{font-size:26px;font-weight:700}.st button:last-child{background:var(--ink);border-color:var(--ink);color:#fff}.st button:disabled{color:#b5b5b5;border-color:var(--line)}
+.end{width:100%;min-height:52px;margin-top:8px;border:1px solid var(--ink);font-weight:700}.end.ok{background:var(--put);border-color:var(--put);color:#fff}
+.memo{width:100%;height:48px;margin-top:6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:0}.memo::placeholder{color:#767676}
+details summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:500;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 1.800px 1.800px 0;transform:translateY(-3px) rotate(45deg);margin-right:4px}[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.bc{text-align:center;padding:8px 0}.bc svg{display:block;width:100%;height:84px}.bc p{font-weight:700;margin-top:6px}.bc small{color:var(--soft);font-size:14px}
+.co{margin-top:12px;font-size:15px}.co div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{min-height:44px;padding:0 12px;border:1px solid #b5b5b5}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.pick{width:100%;height:48px;margin-top:12px;border:1px solid #9a9a9a;border-radius:0;background:var(--bg);color:inherit;font:inherit;padding:0 12px}
+.ware section{display:none}.ware .cur{display:block}.ware h2{display:none}.ware svg.map{margin-top:16px}
+/* 찾은 결과: 왼쪽 창고 전체, 오른쪽 글 */
+.top2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.fars{display:grid;gap:12px;text-align:left}.fars b{font-size:15px;font-weight:600}.fars svg.map{margin-top:4px;max-height:min(430px,58dvh)}
+.top2 .res{display:block}.top2 .qty{text-align:left;margin-top:14px}.top2 .ch{display:block;margin-top:14px}.top2 .chip{margin-top:12px;width:100%}.top2 .name{line-height:1.35;margin-top:2px}.top2>div .ch{display:contents}.top2>div{display:flex;flex-direction:column}.top2>div .code{margin-top:14px}.top2>div .chip{order:9}
+.asof{margin-top:30px;font-size:13px;color:var(--soft)}.tg{margin-top:14px}
+/* 도면 탭: 창고 하나가 한 화면에 */
+[data-v=home][data-tab=map] .ware svg.map{max-height:max(540px,calc(100dvh - 215px))}[data-v=home][data-tab=map] main{padding-top:0}[data-v=home][data-tab=map] .map text{font-size:16px}[data-v=home][data-tab=map] .map .s3{font-size:20px}[data-v=home][data-tab=map] .map .mid{font-size:34px}
+/* 큰 화면(태블릿)에서는 창고 두 개를 나란히 */
+@media(min-width:900px){[data-v=home][data-tab=map] main{max-width:980px}.ware .maps{display:grid;grid-template-columns:1fr 1fr;gap:32px}.ware section,.ware h2{display:block}.ware .seg{display:none}}
+
+svg.map{display:block;width:100%;height:auto;margin-top:8px}
+.map text{fill:#555;font-size:14px;font-weight:500;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.map .r{fill:var(--cell);stroke:var(--bg);stroke-width:2}.map .k{cursor:pointer}
+.map .room{fill:var(--wall);stroke:var(--line)}.map .fr{fill:none;stroke:#c9c9c9;stroke-width:1.5}.map .pil{fill:#9a9a9a;stroke:var(--bg);stroke-width:2}
+.map .lt{font-size:15px;font-weight:700;fill:var(--ink)}.map .sm{font-size:13px;fill:var(--soft)}
+.map .ln{stroke:var(--bg);stroke-width:1.5;pointer-events:none}.map .s3{font-size:18px;font-weight:600}
+.map .on .r{fill:var(--hit);stroke:var(--hit);stroke-width:5}.map .on text{fill:#fff;font-weight:800;font-size:16px}.map .on .s3{font-size:18px}
+.map .mid,.map .on .mid{font-size:32px;font-weight:700;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}.map .on .mid{fill:var(--hit)}
+.far .r{stroke-width:3}.map.far .k text{font-size:27px}.map.far .lt{font-size:25px}.map.far .s3,.map.far .on .s3{font-size:27px}.map.far .mid,.map.far .on .mid{font-size:42px}.map.far .sm{font-size:22px}.map.far .fr{stroke-width:3}.pin{fill:var(--hit)}.pin rect{stroke:var(--bg);stroke-width:3}.map .pin text{fill:#fff;font-size:29px;font-weight:700}
+/* 들어올 것: 진할수록 많이 온다 */
+.map .h1 .r{fill:var(--in1)}.map .h2 .r{fill:var(--in2)}.map .h3 .r{fill:var(--put)}.map :is(.h1,.h2) text{fill:var(--ink);font-weight:700}.map .h3 text{fill:#fff;font-weight:800}
+.map :is(.h1,.h2,.h3) .mid{font-size:26px;fill:var(--ink)}
+.tops{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.tops .chip b{margin-right:6px}
+/* 자리 바꾸기 */
+.ch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.ch .code{margin:0}.ch .chip{flex:none;font-size:15px;font-weight:600}
+.mvb{width:100%;min-height:50px;margin-top:16px;border:1px solid var(--ink);font-weight:700}
+.wait{margin-top:14px;padding:11px 14px;background:#f3f3f3;font-size:15px}.wait b{font-weight:700}
+.ft{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:8px;margin-top:18px}.ft div{min-height:64px}.ft small{display:block;font-size:14px;color:var(--soft)}.ft b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.2}.ft b.l{font-size:18px;letter-spacing:-.01em;line-height:1.35}.ft b.old{color:#777}.ft b.no{font-size:17px;font-weight:400;color:var(--soft)}
+.new{width:100%;height:54px;margin-top:10px;border:1px solid #9a9a9a;border-radius:0;background:none;padding:0 14px;font-size:18px;font-weight:600}.new::placeholder{color:#767676;font-weight:400}
+.end:disabled{background:none;border-color:var(--line);color:#8a8a8a}.outs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.del{min-height:48px;margin-top:4px;color:var(--soft)}
+.row em.to small{font-size:14px;color:var(--soft)}.row small.err{color:#b3261e;font-weight:600}
+</style></head><body data-v="home" data-tab="find">
+<div id="scan" hidden><video id="cam" playsinline muted></video><div id="box"></div><p id="hint" role="status"></p>
+ <button class="tool" id="x"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>닫기</button>
+ <button class="tool" id="lamp" aria-label="불빛" aria-pressed="false" hidden><svg class="i" width="24" height="24" viewBox="0 0 24 24"><path d="M13 3L6 13.5h5L10 21l8-11h-5.5z"/></svg></button></div>
+<header><nav id="nav" aria-label="화면"><button data-t="find">찾기</button><button data-t="move">자리 바꾸기</button><button data-t="rot">회전</button><button data-t="map">도면</button></nav>
+ <form id="form"><button type="button" id="back" aria-label="뒤로"><svg class="i" width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="q" aria-label="스타일코드, 상품 이름, 자리" placeholder="스타일코드, 상품 이름, 자리" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button aria-label="찾기"><svg class="i" width="24" height="24" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg></button></form></header>
+<main class="w"><p id="no" role="alert" hidden></p><div class="two" id="alt" hidden><button id="copy">주소 복사</button><label>사진으로 찍기<input type="file" id="shot" accept="image/*" capture="environment"></label></div><div id="out"></div></main>
+<div id="foot"><button id="go"><svg width="28" height="22" viewBox="0 0 28 22" fill="currentColor" aria-hidden="true"><path d="M0 0h3v22H0zM5 0h1.500v22H5zM9 0h4v22H9zM15 0h1.500v22H15zM19 0h3v22h-3zM24 0h1.500v22H24zM27 0h1v22h-1z"/></svg><span id="gt">바코드 비추기</span></button></div>
+<script src="plan.js"></script>
+<script src="code128.js"></script>
+<script src="zxing/iife/reader/index.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),{map,far,CELL,codesOf,binSort,el,pad}=Plan;
+// WEB: 깃허브 주소로 쓰는 판. 재고 자료와 바꾼 자리는 구글 시트에서 받고, 시트 쪽 주소는 받은 링크의 # 뒤에만 있다(이 파일에는 적지 않는다)
+const WEB=true,KEY=WEB?/^#([\w-]{40,120})$/.exec(location.hash)?.[1]:"",API=KEY&&`https://script.google.com/macros/s/${KEY}/exec`;
+const call=async(o,ms)=>{if(!API)throw Error("LINK");const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(typeof o==="string"?`${API}?app=scan&f=${o}`:API,typeof o==="string"?{signal:c.signal}:{method:"POST",body:JSON.stringify({app:"scan",...o}),signal:c.signal}),j=await r.json();if(j.error)throw Error(j.error);return j}catch(e){throw e.name==="AbortError"?Error("LATE"):e}finally{clearTimeout(t)}};
+const LINK=location.href,view=v=>document.body.dataset.v=v;
+
+/* 자료. 회사 자료는 이 파일에 적지 않고 따로 받는다 */
+let D=null,AT={},AT2={},BY={},IN={},rec=[],redo=()=>{};
+// 칸마다 어떤 상품이 있는지. BIN2는 매장 자리(19M12)가 많아서 창고 칸 모양일 때만 칸과 잇는다
+const binAt=()=>{AT={};AT2={};for(const r of D.styles)for(const c of codesOf(r[2]))(AT[c]=AT[c]||[]).push(r);
+ for(const s in D.bin2)if(BY[s]&&/^([123][A-Z]\d|2창)/.test(D.bin2[s]))for(const c of codesOf(D.bin2[s]))if(!codesOf(BY[s][2]).includes(c))(AT2[c]=AT2[c]||[]).push(BY[s])};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let SKU=null;const fill=j=>{BY={};IN={};
+ for(const r of j.more||[])BY[r[0]]=r; // 재고 0이라 평소에는 안 보이는 상품
+ for(const r of j.styles)BY[r[0]]=r;
+ D=j;D.rot??=[];D.bin2??={}; // bin2, bin8: {스타일: 값}. 있는 것만
+ binAt();
+ // 입고를 스타일마다 모으고 랙 순서로 늘어놓는다. 자리는 늘 지금 자료의 BIN1을 쓴다
+ for(const[s,n,c,q,b]of D.ipgo?.rows||[]){const r=IN[s]??={s,n,b:BY[s]?BY[s][2]:b,q:0,c:[]};r.q+=q;r.c.push([c,q])}
+ D.load=Object.values(IN).sort((a,b)=>binSort(a.b,b.b));for(const r of D.load)r.c.sort((a,b)=>b[1]-a[1]);
+ rec=store.get("rec")||[]};
+// 새 주소에서는 전에 받은 자료로 먼저 열고, 새로 받으면 바꿔 끼운다. 비추는 중이거나 적는 중이면 화면은 그대로 두고 다음 화면부터 새 자료가 보인다
+const old=WEB&&API?store.get("data"):null,fresh=WEB?call("data",40000).then(j=>{store.set("data",j);return j}):fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>({data}));
+if(old?.data){fill(old.data);SKU=old.sku}
+const data=old?.data?Promise.resolve():fresh.then(j=>{fill(j.data);if(WEB)SKU=j.sku});
+if(old?.data)fresh.then(j=>{fill(j.data);SKU=j.sku;applyDone();if(document.body.dataset.v==="home"&&!trail.length&&!$("q").value)back()},()=>tell("새 자료를 받지 못해 전에 받은 것을 보여 드려요. 재고 시각을 확인해 주세요."));
+data.catch(e=>tell(WEB&&!API?"받은 링크로 열어 주세요. 주소 뒤쪽이 빠져 있어요.":"위치 자료를 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요."));
+
+
+/* 읽은 글자가 무엇인지: 상품(텍 17자리), 자리 라벨(3S05), 그 밖 */
+const kind=t=>{t=t.trim().toUpperCase();
+ if(/^SP[A-Z0-9]{8}([A-Z0-9]{5}([A-Z0-9]{2})?)?$/.test(t))return{style:t.slice(0,10),color:t.slice(10,12),size:t.slice(12,15)};
+ if(/^[123][A-Z]\d{2}$/.test(t))return{cell:t};return null};
+
+
+/* 최근 본 상품: 이 휴대폰에만 남는다 */
+let seen=store.get("seen")||[];const keep=c=>{seen=[c,...seen.filter(x=>x!==c)].slice(0,20);store.set("seen",seen)};
+
+/* 회전에 적은 것은 이 휴대폰에만 남는다. 같이 보려면 여기서 구글 시트의 rotSave(회전장, 구분, 상품, 이름, 값)를 부른다. 값의 모양은 이미 같다 */
+const rotSave=(rd,kind,i,v)=>{rec=rec.filter(r=>!(r[0]===rd.title&&r[1]===kind&&r[2]===ik(i)));if(v&&v!=="0")rec.push([rd.title,kind,ik(i),"",String(v)]);store.set("rec",rec);redo()};
+
+/* 회전: 보낼 상품 하나는 스타일과 받는 매장으로 가른다 */
+const ik=i=>i.code+"/"+i.shop,recs=(rd,kind,i)=>rec.filter(r=>r[0]===rd.title&&r[1]===kind&&r[2]===ik(i)),got=(rd,i)=>recs(rd,"n",i).reduce((t,r)=>t+ +r[4],0),ended=(rd,i)=>recs(rd,"done",i).length>0;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())},md=s=>{const[,m,d]=(s||"").split("-");return d?+m+"/"+ +d:""};
+const sends=code=>D.rot.filter(rd=>rd.due>=today()).flatMap(rd=>rd.items.filter(i=>i.code===code).map(i=>[rd,i])),isRot=code=>sends(code).some(([rd,i])=>!ended(rd,i));
+const rotTag=code=>isRot(code)?el("b","tag","회전"):null;
+
+/* 결과 */
+const bin=t=>el("p","bin"+(t.length<6?"":t.length<9?" m":" s"),t);
+const at=()=>{const s=D.stock?.at||"",[,mo,d,t]=s.match(/^\d+-(\d+)-(\d+) (.+)$/)||[];return mo?`${+mo}/${+d} ${t}`:s};
+const maps=cells=>[1,2].filter(m=>cells.some(c=>CELL[c]?.m===m)).map(m=>map(m,{on:cells,tap:c=>go(()=>cellOf(c)),label:c=>cells.includes(c)&&/^[12][A-Z]\d/.test(c)?c.slice(1):c.slice(c[0]==="3"?1:2).replace("창후방","후방")}));
+// 찾은 결과의 맨 위: 왼쪽에 창고 전체, 오른쪽에 글. 도면을 누르면 숫자가 보이는 큰 도면이 나온다. 도면에 없는 자리면 글만 나온다
+const top2=(cells,...side)=>{const on=cells.filter(c=>CELL[c]);if(!on.length)return el("div","",...side);const b=el("button","fars",...[1,2].filter(m=>on.some(c=>CELL[c].m===m)).map(m=>el("span","",el("b","",m+"창고"),far(m,on))));b.setAttribute("aria-label","도면 크게 보기");b.onclick=()=>{go(()=>maps(on));$("out").querySelector(".on")?.scrollIntoView({block:"center"})};return el("div","top2",b,el("div","",...side))};
+// BIN8에 OUT이 적혀 있으면 본사가 이 상품을 보내지 않는다. 다른 글자(X)는 뜻을 몰라 적힌 그대로만 보인다
+const isOut=v=>/^out$/i.test(v||"");
+const noCell=cs=>cs.every(c=>/^3S0[78]$/.test(c))?"지금은 없어진 자리예요.":"평면도에 아직 그려지지 않은 칸이에요.";
+const line=(r,right=r[2])=>{const b=el("button","row",el("span","",el("strong","",r[0],rotTag(r[0])),el("small","",r[1])),right==null?null:!right&&D.bin2[r[0]]?el("em","t b2",el("small","","BIN2"),D.bin2[r[0]]):el("em",!right?"t no":codesOf(right).length&&right.length<6?"":"t",right||"자리 없음"));b.onclick=()=>go(()=>styleOf(r[0]));return b};
+function styleOf(code,tag){const r=BY[code];if(!r)return[el("p","code",code),el("p","name","자료에 없는 상품이에요.")];
+ keep(code);const cs=codesOf(r[2]),on=cs.filter(c=>CELL[c]),n=D.stock?.n[code],q=el("b","",n==null?"-":n.toLocaleString(),n==null?null:el("small","","장"));
+ return[top2(on,el("div","res",el("div","bins",el("p","lb","BIN1"),r[2]?bin(r[2]):el("p","nil","없음"),el("p","lb","BIN2"),D.bin2[code]?el("p","bin2",D.bin2[code]):el("p","nil","없음"),...(D.bin8?[el("p","lb","BIN8"),D.bin8[code]?el("p","bin8",D.bin8[code],isOut(D.bin8[code])?el("span","","입고 막음"):null):el("p","nil","없음")]:[])),el("div","qty",q,el("span","","판매가능재고"))),el("div","ch",el("p","code",r[0],rotTag(r[0])),mvBtn(code)),el("p","name",r[1])),
+  !on.length&&cs.length?el("p","sub",noCell(cs)):"",tag?.color?el("p","sub tg","비춘 텍 "+tagName(code,tag)):"",
+  mvLine(code),skuNone(code,tag),skuTable(code,tag),...sends(code).map(([rd,i])=>sendBox(rd,i)),
+  el("p","asof",`재고 ${at()} 기준`)]}
+/* 컬러별, 사이즈별 재고 표. sku.json: {at, s: {스타일: [[컬러 코드, 이름]…, [사이즈 코드, 이름]…, 장수[컬러][사이즈]]}}. 자료가 없으면 아무것도 띄우지 않는다.
+   모두 0인 컬러와 사이즈는 빼고, 비춘 텍의 것은 0이어도 남긴다. 비춘 컬러가 맨 위 */
+// 비춘 텍을 읽기 쉬운 이름으로. 자료에 없으면(재고 0) 텍의 코드를 그대로 쓴다
+const tagName=(code,t)=>{const x=SKU?.s[code],c=x?.[0].find(c=>c[0]===t.color)?.[1]||`(${t.color})`,z=x?.[1].find(z=>z[0]===t.size)?.[1]||t.size;return c+" "+z};
+const skuNone=(code,t)=>{const x=SKU?.s[code];if(!SKU||!t?.color)return"";const i=x?x[0].findIndex(c=>c[0]===t.color):-1,j=x?x[1].findIndex(z=>z[0]===t.size):-1;return i<0||j<0?el("p","sub","비춘 텍의 컬러와 사이즈는 재고가 0장이에요."):""};
+const skuLoad=WEB?data.catch(()=>{}):fetch("sku.json").then(r=>r.ok?r.json():null).then(j=>{SKU=j},()=>{});
+function skuTable(code,tag){const x=SKU?.s[code];if(!x)return"";const[C,Z,Q]=x,num=v=>(v||0),ci=C.map((c,i)=>i).filter(i=>c0(C[i][0])||Q[i].some(num)).sort((a,b)=>c0(C[b][0])-c0(C[a][0])),zi=Z.map((z,j)=>j).filter(j=>Z[j][0]===tag?.size||Q.some(q=>num(q[j])));
+ function c0(c){return c===tag?.color}if(!ci.length||!zi.length)return"";
+ const cell=(v,c="")=>el("td",(v?"":"z ")+c,v==null?"":v.toLocaleString()),th=(t,c)=>{const e=el("th",c||"",t);return e},add=l=>l.reduce((t,v)=>t+num(v),0);
+ return el("div","sku",el("table","",el("caption","","컬러, 사이즈별 재고"),
+  el("thead","",el("tr","",th(""),...zi.map(j=>th(Z[j][1],Z[j][0]===tag?.size?"at":"")),th("합계"))),
+  el("tbody","",...ci.map(i=>el("tr","",th(C[i][1],c0(C[i][0])?"at":""),...zi.map(j=>cell(Q[i][j],c0(C[i][0])&&Z[j][0]===tag?.size?"me":"")),cell(add(zi.map(j=>Q[i][j])))))),
+  ci.length>1?el("tfoot","",el("tr","",th("합계"),...zi.map(j=>cell(add(ci.map(i=>Q[i][j])))),cell(add(ci.flatMap(i=>zi.map(j=>Q[i][j])))))):null))}
+
+function cellOf(c){const rows=[...new Set(AT[c]||[])];
+ return[top2([c],bin(c==="2창후방"?"2창고 후방":c),el("p","sub",rows.length?`이 칸의 상품 ${rows.length}개`:"BIN1이 이 칸인 상품이 없어요.")),...rows.map(r=>line(r,r[3]?"재고 0":r[2]===c?null:r[2])),
+  ...(AT2[c]?[el("div","grp",el("h2","","BIN2가 이 칸인 상품"),el("span","",AT2[c].length+"개")),...AT2[c].map(r=>line(r))]:[])]}
+
+/* 자리 바꾸기. 목록은 이 어플의 저장소(moves)에 모이고, SHOP-LINK에는 여기서 넣지 않는다.
+   moves/{스타일}-{BIN1|BIN2}: {code, name, field, from, to, at, state, doneAt, note}. 새 주소에서는 구글 시트의 자리변경 탭이고 who(바꾼 사람)가 더 있다
+   state: wait(대기) → doing(넣는 중) → done(넣음) 또는 fail(못 넣음). wait 말고는 SHOP-LINK에 넣는 쪽이 적는다 */
+let moves={},mdb=null,mst="load",mv=null;const LIVE=["wait","fail"],mid=(c,f,w)=>c+"-"+f+(w?"-"+w:"");
+// 새 주소에서는 여럿이 쓰니 사람마다 따로 담는다. 이름은 처음 담을 때 한 번 묻고 이 휴대폰에 둔다
+let who=WEB?store.get("who")||"":"";
+const take=j=>{moves={};for(const m of j.moves)moves[mid(m.code,m.field,m.who)+(m.state==="done"?"@"+m.doneAt:"")]=m;mst="on";applyDone();redo()};
+const put=d=>WEB?call({op:"put",...d},30000).then(take):mdb?late(mdb.doc("moves/"+mid(d.code,d.field)).set(d)):Promise.reject(Error("OFF"));
+const drop=m=>WEB?call({op:"del",code:m.code,field:m.field,who},30000).then(take):late(mdb.doc("moves/"+mid(m.code,m.field)).delete());
+const pull=()=>call("moves",30000).then(j=>{if(!mv?.busy)take(j)},()=>{if(mst!=="on"){mst="off";redo()}});
+const now2=()=>{const d=new Date();return today()+" "+pad(d.getHours())+":"+pad(d.getMinutes())},hm=s=>{const[a,b]=(s||"").split(" ");return md(a)+" "+(b||"")};
+const binNow=(c,f)=>(f==="BIN1"?BY[c]?.[2]:D[f==="BIN2"?"bin2":"bin8"]?.[c])||"";
+// BIN8을 비우는 것은 to에 "비움"이라고 적는다. SHOP-LINK에는 빈칸으로 넣는다
+const EMPTY="비움",real=t=>t===EMPTY?"":t;
+// SHOP-LINK에 넣은 것은 자료를 새로 뽑기 전에도 새 자리로 보인다
+const applyDone=()=>{if(!D)return;let n=0;for(const m of Object.values(moves).sort((a,b)=>(a.doneAt||"")<(b.doneAt||"")?-1:1))if(m.state==="done"&&BY[m.code]&&(m.doneAt||"")>(D.at||D.stock?.at||"")&&binNow(m.code,m.field)!==real(m.to)){if(m.field==="BIN1")BY[m.code][2]=m.to;else(D[m.field==="BIN2"?"bin2":"bin8"]??={})[m.code]=real(m.to);n++}if(n)binAt()};
+(async()=>{if(WEB){if(!API){mst="off";return}pull();setInterval(()=>{if(!document.hidden&&document.activeElement?.tagName!=="INPUT")pull()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});return}
+ const slow=setTimeout(()=>{if(mst==="load"){mst="off";redo()}},10000);
+ try{mdb=await window.claude?.use("db")||null}catch{}
+ if(!mdb){clearTimeout(slow);mst="off";return redo()}
+ mdb.collection("moves").onSnapshot(q=>{if(!q.metadata.fromCache){clearTimeout(slow);mst="on"}moves=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));applyDone();redo()},()=>{clearTimeout(slow);mst="off";redo()})})();
+const cleanBin=t=>t.trim().toUpperCase().replace(/\s+/g," ").replace(/^([123]) ?([A-Z]) ?(\d)$/,"$1$20$3").replace(/^([123]) ?([A-Z]) ?(\d\d)$/,"$1$2$3");
+const late=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error("LATE")),12000))]);
+const waits=()=>Object.values(moves).filter(m=>m.state!=="done").sort((a,b)=>a.at<b.at?1:-1);
+const mvLine=code=>{const box=el("div"),draw=()=>{box.replaceChildren(...waits().filter(m=>m.code===code).map(m=>el("p","wait",m.field==="BIN8"?"BIN8 ":`${m.field} 새 자리 `,el("b","",m.to),m.state==="doing"?", 넣는 중":m.state==="fail"?", 못 넣음":", 대기",m.who?` (${m.who})`:"")))};draw();redo=draw;return box};
+const mvBtn=code=>{const b=el("button","chip","자리 바꾸기");b.onclick=()=>{const cam=document.body.dataset.v==="scan";mv={code,field:"BIN1",to:""};if(cam){result=moveOf;paint(moveOf);$("hint").textContent=nextHint();scrollTo(0,0)}else go(moveOf)};return b};
+const nextHint=()=>!mv?"다음 텍을 비춰 주세요":!mv.code?"상품 텍을 비춰 주세요":mv.field==="BIN8"?"아래에서 OUT이나 비우기를 눌러 주세요":!mv.to?"새 자리 라벨을 비춰 주세요":"맞으면 담기를 눌러 주세요";
+// 비춘 것: 상품이면 바꿀 상품, 자리 라벨이면 새 자리
+const mvScan=k=>{if(k.style){if(mv.code!==k.style)mv={code:k.style,field:mv.field,to:""};mv.msg=""}else if(mv.code){if(mv.field!=="BIN8")mv.to=k.cell;mv.msg=""}else mv.msg="상품 텍을 먼저 비춰 주세요."};
+function moveOf(){mv??={code:"",field:"BIN1",to:""};const r=BY[mv.code];$("gt").textContent=r?"새 자리 비추기":"상품 텍 비추기";
+ if(!r)return[el("p","big",mv.ok?"담았어요":"상품 텍을 비춰 주세요"),el("p","sub",mv.ok||(mv.code?mv.code+"은 자료에 없는 상품이에요.":mv.msg||"그다음에 새 자리 라벨을 비추면 돼요."))];
+ const box=el("div"),inp=el("input","new"),ft=el("div","ft"),b=el("button","end ok","목록에 담기"),del=el("button","del","목록에서 빼기"),note=el("p","sub"),segs=el("div");
+ inp.placeholder="새 자리 적기 (예: 2C07, 복도)";inp.maxLength=20;inp.autocomplete="off";inp.setAttribute("autocapitalize","characters");inp.setAttribute("enterkeyhint","done");inp.setAttribute("aria-label","새 자리");
+ const big=(t,c)=>el("b",!t?"no":(c||"")+(t.length>6?" l":""),t||"없음");
+ const me=el("input","new"),others=el("div");me.placeholder="바꾸는 사람 이름";me.maxLength=10;me.autocomplete="off";me.setAttribute("aria-label","바꾸는 사람 이름");me.hidden=!WEB||!!who;me.oninput=()=>draw();
+ const draw=()=>{const nm=who||me.value.trim(),old=moves[mid(mv.code,mv.field,WEB?nm:"")],w=old&&old.state!=="done"?old:null,from=binNow(mv.code,mv.field),lock=w?.state==="doing",same=mv.to&&mv.to===from;
+  segs.replaceChildren(seg(["BIN1","BIN2",...(D.bin8?["BIN8"]:[])].map(f=>[f,f]),mv.field,f=>{mv.field=f;mv.to="";inp.value="";draw();if(document.body.dataset.v==="scan")$("hint").textContent=nextHint()}));
+  ft.replaceChildren(el("div","",el("small","","지금"),big(from,"old")),el("span","","→"),el("div","",el("small","",mv.to||!w?(mv.field==="BIN8"?"새로 적을 것":"새 자리"):"목록에 담긴 것"),mv.to||w?big(mv.to||w.to):el("b","no","아직 없어요")));
+  note.textContent=lock?"지금 SHOP-LINK에 넣는 중이라 고칠 수 없어요.":same?"지금 자리와 같아요.":mst==="off"?"목록을 저장하는 곳을 열지 못했어요. 인터넷을 확인하고 새로고침해 주세요.":w?.state==="fail"&&!mv.to?"못 넣었어요. "+(w.note||""):w&&mv.to?"담으면 전에 담은 것이 이것으로 바뀌어요.":"";
+  others.replaceChildren(...waits().filter(m=>WEB&&m.code===mv.code&&m.field===mv.field&&m.who!==nm).map(m=>el("p","sub",`${m.who} 님이 ${m.to}로 담아 뒀어요. 내가 담아도 둘 다 남아요.`)));b.textContent=mv.busy?"담는 중":"목록에 담기";
+  const b8=mv.field==="BIN8",stop8=lock||mst==="off"||mv.busy||WEB&&!nm;$("gt").textContent=b8?"상품 텍 비추기":"새 자리 비추기";inp.hidden=b.hidden=pickMap.hidden=b8;out.hidden=!b8;outB.disabled=stop8||isOut(from);freeB.disabled=stop8||!from;outN.textContent=!b8?"":isOut(from)?"지금 입고를 막아 둔 상품이에요. 풀려면 비우기를 누르세요.":"OUT을 넣으면 본사가 이 상품을 보내지 않아요.";
+  b.disabled=lock||same||!mv.to||mst==="off"||mv.busy||WEB&&!nm;inp.disabled=lock;del.hidden=!w||lock};
+ const pickMap=el("details","",el("summary","","도면에서 고르기")),outB=el("button","end","OUT 담기"),freeB=el("button","end","비우기 담기"),outN=el("p","sub"),out=el("div","",outN,el("div","outs",outB,freeB));
+ outB.onclick=()=>{mv.to="OUT";b.onclick()};freeB.onclick=()=>{mv.to=EMPTY;b.onclick()};
+ inp.value=mv.to;inp.oninput=()=>{mv.to=cleanBin(inp.value);draw()};inp.onkeydown=e=>{if(e.key==="Enter")inp.blur()};
+ b.onclick=async()=>{const m=mv,d={code:m.code,name:r[1],field:m.field,from:binNow(m.code,m.field),to:m.to,at:now2(),state:"wait"};if(WEB){who||=me.value.trim().replace(/\s+/g," ");store.set("who",who);d.who=who}m.busy=1;draw();tell("");
+  try{await put(d);m.busy=0;if(mv===m){mv={code:"",field:m.field,to:"",ok:`${d.code} ${d.field} ${d.from||"없음"} → ${d.to}`};done()}}
+  catch(e){m.busy=0;if(m.field==="BIN8")m.to="";draw();tell(e?.message==="BUSY"?"지금 SHOP-LINK에 넣는 중이라 고칠 수 없어요.":e?.message==="LATE"?"저장이 늦어지고 있어요. 자리 바꾸기 목록에 있는지 확인해 주세요.":"목록에 담지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.")}};
+ del.onclick=async()=>{del.disabled=true;tell("");try{await drop(mv);mv={code:"",field:mv.field,to:"",ok:"목록에서 뺐어요."};done()}catch{del.disabled=false;tell("목록에서 빼지 못했어요. 다시 눌러 주세요.")}};
+ // 비추는 중이면 다음 상품을 기다리고, 아니면 앞 화면으로 돌아간다
+ const done=()=>{if(document.body.dataset.v==="scan"){result=null;paint(moveOf);$("hint").textContent=nextHint();scrollTo(0,0)}else{mv=null;trail.pop();back()}};
+ pickMap.ontoggle=()=>{if(pickMap.children.length<2)pickMap.append(wares({tap:c=>{mv.to=c==="2창후방"?"2창후방잡화":c;inp.value=mv.to;draw();scrollTo({top:0})}}))};
+ draw();redo=draw;box.append(segs,ft,inp,me,others,note,out,b,del,pickMap);return[el("p","code",r[0],rotTag(r[0])),el("p","name",r[1]),box]}
+
+/* 도면에서 보는 들어올 것. 칸에 적힌 자리가 여럿이면(1A04-06) 장수는 첫 칸에 한 번만 센다 */
+const inHead=()=>md(D.ipgo?.date)+(D.ipgo?.date>=today()?" 들어올 것":" 입고"),sum=l=>l.reduce((t,r)=>t+r.q,0);
+const inRow=r=>{const n=D.stock?.n[r.s],b=el("button","row",el("span","",el("strong","",r.s,rotTag(r.s)),el("small","",r.n),el("small","",r.c.map(([c,q])=>`${c} ${q}`).join(", "))),el("em","",r.q+"장",el("small","",n==null?"":`지금 재고 ${n.toLocaleString()}`)));b.onclick=()=>go(()=>styleOf(r.s));return b};
+const inOf=c=>{const l=D.load.filter(r=>codesOf(r.b).includes(c)),have=(AT[c]||[]).length,b=el("button","mvb",`이 칸의 상품 ${have}개 보기`);b.onclick=()=>go(()=>cellOf(c));return[bin(c==="2창후방"?"2창고 후방":c),el("p","sub",l.length?`${inHead()} ${l.length}개 스타일, ${sum(l).toLocaleString()}장`:inHead()+"이 없는 칸이에요."),...l.map(inRow),have?b:""]};
+
+/* 회전 보낼 상품: 찾은 장수를 적고 끝낸다 */
+const stateOf=(rd,i)=>{const t=got(rd,i),n=i.qty;return t===n?["다 찾음","ok"]:t>n?[t-n+"장 많음","bad"]:ended(rd,i)?[n-t+"장 부족","bad"]:t?[n-t+"장 남음",""]:[n+"장",""]};
+function sendBox(rd,i){const box=el("div","job"),top=el("div"),memo=el("input","memo");memo.value=recs(rd,"memo",i)[0]?.[4]||"";memo.maxLength=200;memo.placeholder="특이사항 적기";memo.setAttribute("aria-label","특이사항");memo.onchange=()=>rotSave(rd,"memo",i,memo.value.trim());
+ const draw=()=>{const n=got(rd,i),dn=ended(rd,i),set=v=>{rotSave(rd,"n",i,String(Math.max(0,Math.min(9999,v|0))));draw()},a=el("button","","−"),x=el("input"),b=el("button","","+"),go=el("button","end"+(!dn&&n===i.qty?" ok":""),dn?"다시 찾기":n===i.qty?"끝내기":n?n+"장으로 끝내기":"못 찾음");
+  a.setAttribute("aria-label","한 장 빼기");b.setAttribute("aria-label","한 장 더하기");a.disabled=!n;a.onclick=()=>set(n-1);b.onclick=()=>set(n+1);x.value=n;x.inputMode="numeric";x.setAttribute("aria-label","찾은 장수");x.onfocus=()=>x.select();x.onchange=()=>set(+x.value||0);
+  go.onclick=()=>{rotSave(rd,"done",i,dn?"":"1");draw()};
+  top.replaceChildren(el("div","jh",el("h2","",dn?`회전 찾기 끝남, ${i.qty}장 중 ${n}장`:`회전 보낼 것 ${i.qty}장`),el("span","",md(rd.due)+" 상차")),el("p","","받는 곳 "+i.shop),i.stock!=null&&i.stock<i.qty?el("p","sub",`전산 재고는 ${i.stock}장이에요.`):"",dn?"":el("div","st",a,x,b),go)};
+ draw();const d=el("details","",el("summary","","기기로 찍을 바코드"));d.ontoggle=()=>{if(d.children.length<2)d.append(codeBox(i))};box.append(top,memo,d);return box}
+const P="212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112".split(" ");
+function bars(svg,code){const v=[104,...[...code].map(c=>c.charCodeAt(0)-32)];v.push(v.reduce((a,x,i)=>a+x*(i||1),0)%103,106);
+ const w=v.map(x=>P[x]).join("");let x=12,d="";[...w].forEach((c,i)=>{if(i%2===0)d+=`M${x} 0h${c}v60h-${c}z`;x+=+c});
+ svg.setAttribute("viewBox",`0 0 ${x+12} 60`);svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("shape-rendering","crispEdges");
+ const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);p.setAttribute("fill","#000");svg.replaceChildren(p)}
+function codeBox(i){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"),t=el("p"),s=el("small"),ks=el("div"),by={};svg.setAttribute("role","img");svg.setAttribute("aria-label","바코드");let first=null;
+ const pick=(b,code,n)=>{bars(svg,code);t.textContent=n;s.textContent=code;ks.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+ for(const k of i.skus||[])(by[k[1]]??=[]).push(k);
+ for(const c in by){const d=el("div");for(const[code,,z,q]of by[c]){const b=el("button","chip",z+(q==null?"":`  ${q}장`));b.onclick=()=>pick(b,code+"00",c+" "+z);first??=b;d.append(b)}ks.append(el("div","co",c,d))}
+ first?first.click():pick(null,i.code,"스타일 전체");return el("div","bc",svg,t,s,ks)}
+
+/* 창고 두 개를 번갈아 보는 도면 */
+let ware=store.get("ware")||2;
+const seg=(l,on,f)=>el("div","seg",...l.map(([k,t])=>{const b=el("button","",t);b.setAttribute("aria-pressed",k===on);b.onclick=()=>f(k);return b}));
+function wares(opt,names=["1창고","2창고"]){const box=el("div","ware"),draw=()=>{const ms=[1,2].map(m=>{const s=map(m,{tap:c=>go(()=>cellOf(c)),...opt});if(m===ware)s.classList.add("cur");return s});box.replaceChildren(seg([[1,names[0]],[2,names[1]]],ware,k=>{ware=k;store.set("ware",k);draw()}),el("div","maps",...ms))};draw();return box}
+const where=c=>c==="2창후방"?"2창고 후방":c[0]==="3"?"2창고 S":c[0]+"창고 "+c[1],areaOf=b=>{const c=codesOf(b)[0];return c?where(c):b?"랙이 아닌 자리":"자리 없음"};
+const grouped=(rows,binOf,make)=>{let last="";return rows.flatMap(r=>{const g=areaOf(binOf(r)),k=make(r);if(g===last)return[k];last=g;return[el("div","grp",el("h2","",g)),k]})};
+
+const TAB={find(){$("q").value="";const l=seen.map(c=>D&&BY[c]).filter(Boolean);return l.length?[el("h2","","최근 본 상품"),...l.map(r=>line(r))]:[el("p","msg t","텍을 비추거나 코드를 적으면 자리가 나와요.")]},
+ map(){const all=D.load,s=all.length?seg([["all","도면"],["in",inHead()]],mview,k=>{mview=k;paint(TAB.map)}):"";if(mview!=="in"||!all.length)return[s,wares({})];
+  const q={},more={};let off=[];for(const r of all){const cs=codesOf(r.b).filter(c=>CELL[c]);if(!cs.length){off.push(r);continue}q[cs[0]]=(q[cs[0]]||0)+r.q;cs.slice(1).forEach(c=>more[c]=1)}
+  const l=Object.entries(q).sort((a,b)=>b[1]-a[1]),mx=l[0]?.[1]||1,n=m=>l.reduce((t,[c,v])=>t+(CELL[c].m===m?v:0),0).toLocaleString();
+  const tops=el("div","tops",...l.slice(0,5).map(([c,v])=>{const b=el("button","chip",el("b","",c.replace("2창후방","2창고 후방")),v+"장");b.onclick=()=>go(()=>inOf(c));return b}));
+  const o=el("button","row",el("span","",el("strong","","도면에 자리가 없는 것"),el("small","","자리 없음, 복도 등")),el("em","t",`${off.length}개 스타일, ${sum(off).toLocaleString()}장`));o.onclick=()=>go(()=>[el("p","big","도면에 자리가 없는 것"),...grouped(off,r=>r.b,inRow)]);
+  return[s,el("p","big gap",`${all.length}개 스타일, ${sum(all).toLocaleString()}장`),el("p","sub","초록 칸의 숫자는 장수예요. 진할수록 많이 와요."),tops,off.length?o:"",
+   wares({tap:c=>go(()=>q[c]||more[c]?inOf(c):cellOf(c)),label:c=>q[c]?String(q[c]):c.slice(c[0]==="3"?1:2).replace("창후방","후방"),cls:c=>q[c]?q[c]>mx*.5?"h3":q[c]>mx*.2?"h2":"h1":more[c]?"h1":"",name:c=>q[c]?`${c}, ${q[c]}장`:c},[`1창고 ${n(1)}장`,`2창고 ${n(2)}장`])]},
+ move(){mv=null;const w=waits(),n=w.filter(m=>m.state!=="fail").length,ok=Object.values(moves).filter(m=>m.state==="done").sort((a,b)=>(a.doneAt||"")<(b.doneAt||"")?1:-1).slice(0,20);redo=()=>paint(TAB.move);
+  const by=m=>m.who?m.who+", ":"",clash=m=>m.state!=="done"&&w.some(x=>x!==m&&x.code===m.code&&x.field===m.field&&x.to!==m.to);
+  const row=m=>{const b=el("button","row",el("span","",el("strong","",m.code),el("small","",m.name),clash(m)?el("small","err","서로 다르게 적었어요"):"",m.state==="fail"?el("small","err","못 넣음. "+(m.note||"")):el("small","",by(m)+(m.state==="done"?hm(m.doneAt)+" 넣음":m.state==="doing"?"넣는 중":hm(m.at)+" 대기"))),el("em","to"+(m.to.length<6?"":" t"),el("small","",`${m.field} ${m.from||"없음"} →`),m.to));b.onclick=()=>{if(m.state==="done")return go(()=>styleOf(m.code));mv={code:m.code,field:m.field,to:""};go(moveOf)};return b};
+  return[el("p","big",mst==="load"?"불러오는 중이에요":mst==="off"&&!w.length?"목록을 열지 못했어요":n?`${n}개 대기 중`:w.length?"못 넣은 것이 있어요":"모아 둔 것이 없어요"),el("p","sub",mst==="off"?"인터넷을 확인하고 새로고침해 주세요.":n?"아직 SHOP-LINK에 안 들어갔어요. 누르면 고치거나 뺄 수 있어요.":"상품 텍을 비추고 새 자리 라벨을 비추면 여기에 모여요."),...(WEB&&who?[(()=>{const b=el("button","chip",`내 이름 ${who} 바꾸기`);b.onclick=()=>{who="";store.set("who","");tell("다음에 담을 때 새 이름을 적어 주세요.");redo()};return b})()]:[]),...w.map(row),...(ok.length?[el("div","grp",el("h2","","SHOP-LINK에 넣은 것")),...ok.map(row)]:[])]},
+ rot(){const rd=D.rot.find(r=>r.title===rid)||D.rot.find(r=>r.due>=today())||D.rot[0];if(!rd)return[el("p","big","보낼 회전이 없어요"),el("p","sub","회전장이 나오면 보낼 상품이 랙 순서로 여기에 떠요.")];
+  const binOf=i=>BY[i.code]?BY[i.code][2]:i.bin||"",end=rd.items.filter(i=>ended(rd,i)),left=rd.items.filter(i=>!ended(rd,i)),d=new Date(rd.due+"T00:00:00");let sel="";
+  if(D.rot.length>1){sel=el("select","pick",...D.rot.map(r=>{const o=el("option","",r.title);o.value=r.title;o.selected=r===rd;return o}));sel.setAttribute("aria-label","회전장 고르기");sel.onchange=()=>{rid=sel.value;rtab=0;paint(TAB.rot)}}
+  const rows=(rtab?end:left).sort((a,b)=>binSort(binOf(a),binOf(b)));
+  return[el("p","big",left.length?`${left.length}개 남았어요`:"다 끝났어요"),el("p","sub",`${rd.title}${isNaN(d)?"":`, ${md(rd.due)}(${"일월화수목금토"[d.getDay()]}) 상차`}`),sel,seg([[0,"찾을 것 "+left.length],[1,"끝난 것 "+end.length]],rtab,k=>{rtab=k;paint(TAB.rot)}),
+   ...(rows.length?grouped(rows,binOf,i=>{const b=binOf(i),[t,c]=stateOf(rd,i),m=recs(rd,"memo",i)[0];const r=el("button","row",el("span","",el("strong","",i.code),el("small","",i.name),el("small","","받는 곳 "+i.shop),m?el("small","",m[4]):null),el("em",!b&&D.bin2[i.code]?"t b2":!b?"t no":codesOf(b).length&&b.length<6?"":"t",b||(D.bin2[i.code]?"BIN2 "+D.bin2[i.code]:"자리 없음"),el("small",c,t)));r.onclick=()=>go(()=>styleOf(i.code));return r}):[el("p","msg t",rtab?"아직 끝난 것이 없어요.":"찾을 것이 없어요.")])]}};
+const show=(...k)=>$("out").replaceChildren(...k.filter(Boolean)),paint=f=>{redo=()=>{};$("gt").textContent=tab==="move"&&!trail.length?"상품 텍 비추기":"바코드 비추기";show(...f())};
+// 지나온 화면을 쌓아 두고, 뒤로 가면 보던 자리로 돌아간다
+let tab="find",mview="all",rid="",rtab=0,trail=[],rootY=0;
+const leave=()=>{if(trail.length)trail.at(-1).y=scrollY;else rootY=scrollY};
+const go=f=>{if(document.body.dataset.v==="scan"){stop();if(result&&trail.at(-1)?.f!==result)trail.push({f:result,y:0})}else leave();trail.push({f,y:0});back()};
+function back(){const t=trail.at(-1);view(t?"page":"home");document.body.dataset.tab=tab;for(const b of $("nav").children)b.dataset.t===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
+ t?paint(t.f):D||tab==="find"?paint(TAB[tab]):show(el("p","msg t","자료를 불러오는 중이에요."));scrollTo(0,t?t.y:rootY)}
+function home(t=tab){tab=t;trail=[];rootY=0;$("q").value="";tell("");$("alt").hidden=true;back()}
+$("nav").onclick=e=>{const t=e.target.dataset.t;if(t)home(t)};$("back").onclick=()=>{tell("");trail.pop();back()};
+function search(raw){const t=raw.trim().toUpperCase(),s=t.replace(/[\s\-]/g,"");if(!s)return home("find");
+ const b=s.match(/^([123]?)([A-Z])(\d{1,2})$/);
+ if(b){const c=(b[1]?[b[1]]:["2","1","3"]).map(w=>w+b[2]+pad(+b[3])).filter(c=>CELL[c]||AT[c]||AT2[c]);if(c.length===1||b[1]&&c.length)return go(()=>cellOf(c[0]));
+  if(c.length)return go(()=>[el("p","msg","어느 창고인지 골라 주세요."),...c.map(x=>{const r=el("button","row",el("span","",el("strong","",x[0]+"창고")),el("em","",x));r.onclick=()=>go(()=>cellOf(x));return r})])}
+ let k=(t.match(/\bSP[A-Z0-9]{8}/)?.[0]||s).slice(0,10);if(/^SP.{8}$/.test(k))k=k.slice(0,8)+k.slice(8).replace(/O/g,"0").replace(/[IL]/g,"1"); // 0과 O가 섞여 들어온다
+ if(BY[k]||BY["SP"+k])return go(()=>styleOf(BY[k]?k:"SP"+k));
+ const w=t.split(/\s+/),rows=D.styles.filter(r=>r[0].includes(k)||w.every(x=>r[1].toUpperCase().includes(x)||r[2].toUpperCase().includes(x)||(D.bin2[r[0]]||"").toUpperCase().includes(x))).sort((a,b)=>binSort(a[2],b[2]));
+ if(rows.length===1)return go(()=>styleOf(rows[0][0]));
+ go(()=>rows.length?[el("h2","",`${rows.length}개`),...rows.slice(0,100).map(r=>line(r)),rows.length>100?el("p","msg t","100개까지만 보여요. 더 자세히 적어 주세요."):""]:[el("p","msg t",`"${raw.trim()}"은 자료에 없어요.`)])}
+$("form").onsubmit=e=>{e.preventDefault();$("q").blur();tell("");$("alt").hidden=true;data.then(()=>search($("q").value),()=>{})};
+
+/* 바코드 읽는 도구 */
+let zx;const reader=()=>zx??=fetch("zxing/reader/zxing_reader.wasm").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(wasmBinary=>ZXingWASM.prepareZXingModule({overrides:{wasmBinary},fireImmediately:true})).catch(e=>{zx=null;throw Error("TOOL")});
+const read=async img=>{await reader();return(await ZXingWASM.readBarcodes(img,{formats:["Code128","Code39","QRCode"],tryHarder:true,maxNumberOfSymbols:4})).map(r=>r.text.trim()).filter(Boolean)};
+const best=l=>l.find(t=>kind(t)?.style)||l.find(t=>kind(t)?.cell)||l[0];
+const isTag=t=>/^SP[A-Z0-9]{15}$/.test(t);
+
+/* 카메라. 켜 둔 채로 다음 텍을 이어서 비춘다 */
+let stream=null,run=0,result=null;const cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
+const tell=t=>{$("no").textContent=t;$("no").hidden=!t},wait=ms=>new Promise(r=>setTimeout(r,ms));
+function stop(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;$("cam").srcObject=null;$("scan").hidden=true}
+// 카메라를 끄고, 찾은 상품이 있으면 그 화면을, 없으면 비추기 전 화면을 보인다
+const shut=t=>{stop();if(result&&trail.at(-1)?.f!==result)trail.push({f:result,y:0});else if(!result&&trail.at(-1)?.f===moveOf&&!mv?.code)trail.pop();back();tell(t||"")};
+async function start(){
+ if(document.body.dataset.v!=="scan")leave();stop();result=null;const me=run,top=trail.at(-1)?.f;mv=top===moveOf?mv||{code:"",field:"BIN1",to:""}:tab==="move"&&!top?{code:"",field:"BIN1",to:""}:null;tell("");$("alt").hidden=true;$("go").disabled=true;reader().catch(()=>{});
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:3840},height:{ideal:2160}}});
+  if(me!==run)return s.getTracks().forEach(t=>t.stop());stream=s}
+ catch(e){$("alt").hidden=false;scrollTo(0,0);return tell(e?.name==="NotReadableError"?"다른 앱이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 눌러 주세요.":"카메라가 아직 안 열렸어요. 방금 허용을 눌렀다면 한 번 더 눌러 주세요. 클로드 앱 안에서는 카메라가 막혀 있으니, 주소를 복사해서 사파리에 붙여넣어 주세요.")}
+ finally{$("go").disabled=false}
+ const track=stream.getVideoTracks()[0],cap=track.getCapabilities?.()||{},v=$("cam");
+ track.onended=()=>{if(me===run)shut("카메라가 꺼졌어요. 다시 눌러 주세요.")};
+ // 가장 선명한 화면(4K)을 받고 2배로 당긴다. 한 뼘쯤 떨어져도 가는 막대가 뭉개지지 않는다
+ if(cap.zoom?.max>=2)track.applyConstraints({advanced:[{zoom:Math.max(2,cap.zoom.min)}]}).catch(()=>{});
+ $("lamp").hidden=!cap.torch;$("lamp").setAttribute("aria-pressed","false");
+ $("lamp").onclick=()=>{const on=$("lamp").getAttribute("aria-pressed")!=="true";track.applyConstraints({advanced:[{torch:on}]}).then(()=>$("lamp").setAttribute("aria-pressed",on),()=>{$("lamp").hidden=true})};
+ v.srcObject=stream;$("scan").hidden=false;view("scan");mv?paint(moveOf):show();$("box").className="";$("hint").textContent=mv?nextHint():"바코드나 QR을 맞춰 주세요";scrollTo(0,0);
+ v.play().catch(()=>{});
+ try{await reader();if(me===run)await look(me,v)}catch(e){if(me===run)shut(e?.message==="TOOL"?"바코드 읽는 도구를 못 불러왔어요. 인터넷을 확인하고 다시 눌러 주세요.":"읽다가 멈췄어요. 다시 눌러 주세요.")}}
+// 화면의 네모 안만 원래 화질로 잘라 읽는다. 옆 상품의 바코드를 잘못 읽지 않는다
+function crop(v,max){const W=v.videoWidth,H=v.videoHeight,a=v.getBoundingClientRect(),b=$("box").getBoundingClientRect();if(!W||!b.width)return null;
+ const k=Math.max(a.width/W,a.height/H),ox=(a.width-W*k)/2,oy=(a.height-H*k)/2,m=b.width*.04;
+ const x=Math.max(0,(b.left-a.left-m-ox)/k),y=Math.max(0,(b.top-a.top-m-oy)/k),w=Math.min(W-x,(b.width+2*m)/k),h=Math.min(H-y,(b.height+2*m)/k),s=Math.min(1,max/w);
+ cv.width=w*s;cv.height=h*s;cx.drawImage(v,x,y,w,h,0,0,cv.width,cv.height);return cx.getImageData(0,0,cv.width,cv.height)}
+async function look(me,v){let last="",now="",t0=Date.now(),n=0,frames=0,spots=0,other="",err="";
+ // 안 읽힐 때 어디서 막혔는지 적는다. 이 화면만 찍어 보내면 원인을 알 수 있다
+ const why=()=>{if(Date.now()-t0<4000)return;
+  $("hint").textContent=now||mv?nextHint():!frames?"카메라 화면을 받지 못하고 있어요":err?"읽는 중에 오류가 났어요":other?"상품 텍이나 자리 라벨이 아니에요":spots?"흐려요. 조금 더 가까이 대 주세요":"바코드를 크게 맞춰 주세요";
+  if(!now&&!mv)show(el("p","msg t",`${v.videoWidth}×${v.videoHeight}, ${n}번 읽음, 바코드 ${spots}번 보임${other?", 읽은 글자 "+other.slice(0,24):""}${err?", "+err.slice(0,60):""}`))};
+ while(me===run){n++;let t="";
+  try{const img=v.readyState>=2&&crop(v,n%2?1200:2200); // 한 번은 가볍게, 한 번은 가장 선명하게
+   if(img){frames++;t=best(await read(img))||"";if(me!==run)return;
+    if(!kind(t)){const b=readBlurred(img,isTag);if(b.seen)spots++;if(b.text)t=b.text}}err=""}
+  catch(e){if(e?.message==="TOOL")throw e;err=String(e?.message||e)}
+  if(t){const k=kind(t);
+   // 자료에 있는 상품은 한 번, 그 밖은 같은 것이 두 번 읽혀야 믿는다
+   if(k&&D&&(BY[k.style]||t===last)){t0=Date.now();
+    if(t!==now){now=t;if(mv){mvScan(k);result=mv.code?moveOf:null;paint(moveOf)}else{result=()=>k.style?styleOf(k.style,k):cellOf(k.cell);paint(result)}scrollTo(0,0);$("hint").textContent=nextHint();$("box").className="ok";setTimeout(()=>{$("box").className=""},260)}}
+   else if(!k)other=t;last=t}
+  // 2분 동안 비추지 않으면 배터리를 아끼려고 끈다
+  if(Date.now()-t0>12e4)return shut("한동안 비추지 않아서 카메라를 껐어요.");
+  why();await wait(now&&t===now?160:frames?30:120)}}
+$("go").onclick=start;// 닫으면 카메라를 끈다. 찾은 상품이 있으면 그 화면은 남긴다
+$("x").onclick=()=>shut();
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&stream)shut("")});
+
+/* 카메라가 안 열릴 때 */
+$("copy").onclick=()=>navigator.clipboard.writeText(LINK).then(()=>{$("copy").textContent="복사했어요"},()=>tell(LINK));
+$("shot").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;tell("바코드를 읽는 중이에요.");
+ try{let t=best(await read(f));
+  if(!kind(t||"")){const i=await createImageBitmap(f),k=Math.min(1,2600/Math.max(i.width,i.height));cv.width=i.width*k;cv.height=i.height*k;cx.drawImage(i,0,0,cv.width,cv.height);t=readBlurred(cx.getImageData(0,0,cv.width,cv.height),isTag).text||t}
+  const k=kind(t||"");if(!k)return tell(t?"상품 텍이나 자리 라벨이 아니에요.":"바코드를 못 읽었어요. 바코드만 크게 나오게 다시 찍어 주세요.");await data;tell("");$("alt").hidden=true;go(()=>k.style?styleOf(k.style,k):cellOf(k.cell))}
+ catch{tell("사진을 읽지 못했어요. 다시 찍어 주세요.")}};
+data.then(()=>{applyDone();if(document.body.dataset.v==="home")back()},()=>{});back();
+}
+</script></body></html>
