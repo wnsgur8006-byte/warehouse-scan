@@ -62,7 +62,7 @@ main{padding:22px 0 calc(104px + var(--bot))}
 
 /* 컬러별, 사이즈별 재고 */
 .spec{display:grid;grid-template-columns:50px minmax(0,1fr);margin:12px 0 0;border:1px solid #cfcfcf;border-bottom:0}.spec>*{margin:0;border-bottom:1px solid #cfcfcf;min-height:38px;display:flex;align-items:center}.spec dt{background:var(--dk);border-color:#5b5b5b;color:#fff;font-size:13px;font-weight:500;justify-content:center}.spec dd{padding:4px 4px 4px 10px;flex-wrap:wrap;gap:2px 8px}.spec dt.w2{grid-column:1/-1;min-height:30px;border:0}.spec dd.w2{grid-column:1/-1;justify-content:center;min-height:48px;font-size:26px;font-weight:700;letter-spacing:-.02em;gap:2px;line-height:1.2}.spec dd.w2 small{font-size:16px;font-weight:500;align-self:flex-end;margin-bottom:3px}
-.spec .bin{font-size:26px}.spec .bin.m{font-size:21px}.spec .bin.s{font-size:18px}.spec .bin2,.spec .bin8{font-size:17px}.spec .bin8{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}.spec .bin8 span{margin:0}.spec .nil{font-size:15px}
+.spec .bin{font-size:26px}.spec .bin.m{font-size:21px}.spec .bin.s{font-size:18px}.spec .bin2,.spec .bin8{font-size:17px}.spec .bin8{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}.spec .bin8 span{margin:0}.spec .nil{font-size:15px}.put1{align-self:stretch;font-size:15px;font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:#b0b0b0;text-underline-offset:4px}.row em.n{font-size:16px}.row em.n small{font-weight:400;margin-top:2px}.ctop{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--ink)}.ctop .put1{min-height:44px;padding-left:20px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.acts button{min-height:46px;border:1px solid #9a9a9a;font-size:15px;font-weight:600}.acts button:only-child{grid-column:1/-1}
 .sku{margin-top:16px;overflow-x:auto;overscroll-behavior-x:contain}.sku table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 .sku :is(th,td){padding:8px 3px;min-width:33px;text-align:center;font-weight:400;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -209,8 +209,8 @@ function styleOf(code,tag){const r=BY[code];if(!r)return[el("p","code",code),el(
  keep(code);const cs=codesOf(r[2]),on=cs.filter(c=>CELL[c]),n=D.stock?.n[code],q=el("dd","w2",n==null?"-":n.toLocaleString(),n==null?null:el("small","","장"));
  const big=el("button","","도면 크게");big.onclick=()=>bigMap(on);T("상품 재고");const dt=(t,c)=>el("dt",c||"",t),dd=(...k)=>el("dd","",...k),nil=()=>el("p","nil","없음");
  return[top2(on,el("p","code",r[0],rotTag(r[0])),el("p","name",r[1]),
-   el("dl","spec",dt("BIN1"),dd(r[2]?bin(r[2]):nil()),dt("BIN2"),dd(D.bin2[code]?el("p","bin2",D.bin2[code]):nil()),...(D.bin8?[dt("BIN8"),dd(D.bin8[code]?el("p","bin8",D.bin8[code],isOut(D.bin8[code])?el("span","","입고 막음"):null):nil())]:[]),dt("판매가능재고","w2"),q)),
-  !on.length&&cs.length?el("p","sub",noCell(cs)):"",el("div","acts",mvBtn(code),on.length?big:null),
+   el("dl","spec",dt("BIN1"),dd(r[2]?bin(r[2]):mvBtn(code,"자리 넣기","put1")),dt("BIN2"),dd(D.bin2[code]?el("p","bin2",D.bin2[code]):nil()),...(D.bin8?[dt("BIN8"),dd(D.bin8[code]?el("p","bin8",D.bin8[code],isOut(D.bin8[code])?el("span","","입고 막음"):null):nil())]:[]),dt("판매가능재고","w2"),q)),
+  !on.length&&cs.length?el("p","sub",noCell(cs)):"",r[2]?el("div","acts",mvBtn(code),on.length?big:null):"",
   mvLine(code),skuNone(code,tag),skuTable(code,tag),...sends(code).map(([rd,i])=>sendBox(rd,i)),
   el("p","asof",`재고 ${at()} 기준`)]}
 /* 컬러별, 사이즈별 재고 표. sku.json: {at, s: {스타일: [[컬러 코드, 이름]…, [사이즈 코드, 이름]…, 장수[컬러][사이즈]]}}. 자료가 없으면 아무것도 띄우지 않는다.
@@ -227,9 +227,13 @@ function skuTable(code,tag){const x=SKU?.s[code];if(!x)return"";const[C,Z,Q]=x,n
   el("tbody","",...ci.map(i=>el("tr","",th(C[i][1],c0(C[i][0])?"at":""),...zi.map(j=>cell(Q[i][j],c0(C[i][0])&&Z[j][0]===tag?.size?"me":"")),cell(add(zi.map(j=>Q[i][j])))))),
   ci.length>1?el("tfoot","",el("tr","",th("합계"),...zi.map(j=>cell(add(ci.map(i=>Q[i][j])))),cell(add(ci.flatMap(i=>zi.map(j=>Q[i][j])))))):null))}
 
-function cellOf(c){T("자리별 상품");const rows=[...new Set(AT[c]||[])];
- return[top2([c],bin(c==="2창후방"?"2창고 후방":c),el("p","sub",rows.length?`이 칸의 상품 ${rows.length}개`:"BIN1이 이 칸인 상품이 없어요.")),...rows.map(r=>line(r,r[3]?"재고 0":r[2]===c?null:r[2])),
-  ...(AT2[c]?[el("div","grp",el("h2","","BIN2가 이 칸인 상품"),el("span","",AT2[c].length+"개")),...AT2[c].map(r=>line(r))]:[])]}
+// 칸의 상품: 복종 순서(코드 여덟째 글자 C M G W U K A)로, 재고 0은 맨 아래로
+const have=r=>D.stock?.n[r[0]]??0,sexOf=r=>{const i="CMGWUKA".indexOf(r[0][7]);return i<0?9:i},cellSort=(a,b)=>!have(a)-!have(b)||sexOf(a)-sexOf(b)||(a[0]<b[0]?-1:1);
+const cellRow=(r,c,b2)=>{const n=have(r),b=el("button","row",el("span","",el("strong","",r[0],rotTag(r[0])),el("small","",r[1])),el("em",n?"n":"n no",n.toLocaleString()+"장",!b2&&r[2]!==c?el("small","",r[2]):null));b.onclick=()=>go(()=>styleOf(r[0]));return b};
+function cellOf(c){T("칸별 상품");const rows=[...new Set(AT[c]||[])].sort(cellSort),two=[...(AT2[c]||[])].sort(cellSort),n=rows.reduce((t,r)=>t+Math.max(0,have(r)),0);
+ const m=CELL[c]?el("button","put1","도면"):null;if(m)m.onclick=()=>bigMap([c]);
+ return[el("div","ctop",el("div","",bin(c==="2창후방"?"2창고 후방":c),el("p","sub",rows.length?`${rows.length}개 상품, ${n.toLocaleString()}장`:"BIN1이 이 칸인 상품이 없어요.")),m),...rows.map(r=>cellRow(r,c)),
+  ...(two.length?[el("div","grp",el("h2","","BIN2가 이 칸인 상품"),el("span","",two.length+"개")),...two.map(r=>cellRow(r,c,1))]:[])]}
 
 /* 자리 바꾸기. 목록은 이 어플의 저장소(moves)에 모이고, SHOP-LINK에는 여기서 넣지 않는다.
    moves/{스타일}-{BIN1|BIN2}: {code, name, field, from, to, at, state, doneAt, note}. 새 주소에서는 구글 시트의 자리변경 탭이고 who(바꾼 사람)가 더 있다
@@ -256,7 +260,7 @@ const cleanBin=t=>t.trim().toUpperCase().replace(/\s+/g," ").replace(/^([123]) ?
 const late=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error("LATE")),12000))]);
 const waits=()=>Object.values(moves).filter(m=>m.state!=="done").sort((a,b)=>a.at<b.at?1:-1);
 const mvLine=code=>{const box=el("div"),draw=()=>{box.replaceChildren(...waits().filter(m=>m.code===code).map(m=>el("p","wait",m.field==="BIN8"?"BIN8 ":`${m.field} 새 자리 `,el("b","",m.to),m.state==="doing"?", 넣는 중":m.state==="fail"?", 못 넣음":", 대기")))};draw();redo=draw;return box};
-const mvBtn=code=>{const b=el("button","","자리 바꾸기");b.onclick=()=>{const cam=document.body.dataset.v==="scan";mv={code,field:"BIN1",to:""};if(cam){result=moveOf;paint(moveOf);$("hint").textContent=nextHint();scrollTo(0,0)}else go(moveOf)};return b};
+const mvBtn=(code,t="자리 바꾸기",c="")=>{const b=el("button",c,t);b.onclick=()=>{const cam=document.body.dataset.v==="scan";mv={code,field:"BIN1",to:""};if(cam){result=moveOf;paint(moveOf);$("hint").textContent=nextHint();scrollTo(0,0)}else go(moveOf)};return b};
 const nextHint=()=>!mv?"다음 상품을 스캔해 주세요":!mv.code?"상품 텍을 스캔해 주세요":mv.field==="BIN8"?"아래에서 OUT이나 비우기를 눌러 주세요":!mv.to?"새 자리 라벨을 스캔해 주세요":"맞으면 담기를 눌러 주세요";
 // 비춘 것: 상품이면 바꿀 상품, 자리 라벨이면 새 자리
 const mvScan=k=>{if(k.style){if(mv.code!==k.style)mv={code:k.style,field:mv.field,to:""};mv.msg=""}else if(mv.code){if(mv.field!=="BIN8")mv.to=k.cell;mv.msg=""}else mv.msg="상품 텍을 먼저 스캔해 주세요."};
