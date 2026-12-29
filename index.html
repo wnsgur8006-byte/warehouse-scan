@@ -148,7 +148,7 @@ svg.map{display:block;width:100%;height:auto;margin-top:8px}
 const $=i=>document.getElementById(i),{map,far,CELL,codesOf,binSort,el,pad}=Plan;
 // WEB: 깃허브 주소로 쓰는 판. 재고 자료와 바꾼 자리는 구글 시트에서 받고, 시트 쪽 주소는 받은 링크의 # 뒤에만 있다(이 파일에는 적지 않는다)
 const WEB=true,KEY=WEB?/^#([\w-]{40,120})$/.exec(location.hash)?.[1]:"",API=KEY&&`https://script.google.com/macros/s/${KEY}/exec`;
-const call=async(o,ms)=>{if(!API)throw Error("LINK");const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(typeof o==="string"?`${API}?app=scan&f=${o}`:API,typeof o==="string"?{signal:c.signal}:{method:"POST",body:JSON.stringify({app:"scan",...o}),signal:c.signal}),j=await r.json();if(j.error)throw Error(j.error);return j}catch(e){throw e.name==="AbortError"?Error("LATE"):e}finally{clearTimeout(t)}};
+const call=async(o,ms)=>{if(!API)throw Error("LINK");const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(typeof o==="string"?`${API}?app=scan&f=${encodeURIComponent(o)}`:API,typeof o==="string"?{signal:c.signal}:{method:"POST",body:JSON.stringify({app:"scan",...o}),signal:c.signal}),j=await r.json();if(j.error)throw Error(j.error);return j}catch(e){throw e.name==="AbortError"?Error("LATE"):e}finally{clearTimeout(t)}};
 const LINK=location.href,view=v=>document.body.dataset.v=v;
 
 /* 자료. 회사 자료는 이 파일에 적지 않고 따로 받는다 */
@@ -169,10 +169,17 @@ let SKU=null;const fill=j=>{BY={};IN={};
  D.load=Object.values(IN).sort((a,b)=>binSort(a.b,b.b));for(const r of D.load)r.c.sort((a,b)=>ccmp(a[0],b[0]));
  rec=store.get("rec")||[]};
 // 새 주소에서는 전에 받은 자료로 먼저 열고, 새로 받으면 바꿔 끼운다. 비추는 중이거나 적는 중이면 화면은 그대로 두고 다음 화면부터 새 자료가 보인다
-const old=WEB&&API?store.get("data"):null,fresh=WEB?call("data",40000).then(j=>{store.set("data",j);return j}):fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>({data}));
-if(old?.data){fill(old.data);SKU=old.sku}
-const data=old?.data?Promise.resolve():fresh.then(j=>{fill(j.data);if(WEB)SKU=j.sku});
-if(old?.data)fresh.then(j=>{fill(j.data);SKU=j.sku;applyDone();if(document.body.dataset.v==="home"&&!trail.length&&!$("q").value&&document.activeElement!==$("q"))back()},()=>tell("새 자료를 받지 못해 전에 받은 것을 보여 드려요. 재고 시각을 확인해 주세요."));
+let base=WEB&&API?store.get("data"):null,auto=WEB&&API?store.get("auto"):null;const old=base,fresh=WEB?call("data",40000).then(j=>{store.set("data",j);return j}):fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>({data}));
+// 자동 재고(맥이 샵링크에서 가져온 것)가 더 새로우면 재고와 자리를 그것으로 바꾼다. 없거나 더 오래됐으면 원래 자료를 그대로 쓴다
+const mix=(d,a)=>{if(!Array.isArray(a?.rows)||!(a.at>(d.stock?.at||"")))return d;const got=new Set(a.rows.map(r=>r[0])),had=new Set(d.styles.map(r=>r[0])),pick=i=>Object.fromEntries(all.filter(r=>r[i]).map(r=>[r[0],r[i]]));
+ const all=[...a.rows,...[...d.styles,...d.more||[]].filter(r=>!got.has(r[0])).map(r=>[r[0],r[1],0,r[2],d.bin2?.[r[0]]||"",d.bin8?.[r[0]]||""])];
+ return{...d,at:a.at,styles:all.filter(r=>r[2]>0||had.has(r[0])).sort((x,y)=>y[2]-x[2]).map(r=>[r[0],r[1],r[3],r[2]>0?0:1]),more:all.filter(r=>!(r[2]>0||had.has(r[0]))).map(r=>[r[0],r[1],r[3]]),stock:{at:a.at,n:Object.fromEntries(all.map(r=>[r[0],r[2]]))},bin2:pick(4),bin8:pick(5)}};
+const load=()=>{fill(mix(base.data,auto));if(WEB)SKU=auto?.sku?.at>(base.sku?.at||"")?auto.sku:base.sku},idle=()=>{if(document.body.dataset.v==="home"&&!trail.length&&!$("q").value&&document.activeElement!==$("q"))back()};
+if(old?.data)load();
+const data=old?.data?Promise.resolve():fresh.then(j=>{base=j;load()});
+if(old?.data)fresh.then(j=>{base=j;load();applyDone();idle()},()=>tell("새 자료를 받지 못해 전에 받은 것을 보여 드려요. 재고 시각을 확인해 주세요."));
+const pullAuto=()=>call("auto:"+(auto?.at||""),40000).then(j=>{if(!Array.isArray(j.rows))return;auto=j;store.set("auto",j);data.then(()=>{load();applyDone();idle()},()=>{})},()=>{});
+if(WEB&&API){pullAuto();setInterval(()=>{if(!document.hidden)pullAuto()},18e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullAuto()})}
 data.catch(e=>tell(WEB&&!API?"받은 링크로 열어 주세요. 주소 뒤쪽이 빠져 있어요.":"위치 자료를 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요."));
 
 
@@ -196,7 +203,7 @@ const kindOf=rd=>rd.kind||"회전",rotTag=code=>{const l=sends(code).filter(([rd
 
 /* 결과 */
 const bin=t=>el("p","bin"+(t.length<6?"":t.length<9?" m":" s"),t);
-const at=()=>{const s=D.stock?.at||"",[,mo,d,t]=s.match(/^\d+-(\d+)-(\d+) (.+)$/)||[];return mo?`${+mo}/${+d} ${t}`:s};
+const at=(s=D.stock?.at||"")=>{const [,mo,d,t]=s.match(/^\d+-(\d+)-(\d+) (.+)$/)||[];return mo?`${+mo}/${+d} ${t}`:s};
 const maps=cells=>[1,2].filter(m=>cells.some(c=>CELL[c]?.m===m)).map(m=>map(m,{on:cells,tap:c=>go(()=>cellOf(c)),label:c=>cells.includes(c)&&/^[12][A-Z]\d/.test(c)?c.slice(1):c.slice(c[0]==="3"?1:2).replace("창후방","후방")}));
 // 찾은 결과의 맨 위: 왼쪽에 창고 전체, 오른쪽에 글. 도면을 누르면 숫자가 보이는 큰 도면이 나온다. 도면에 없는 자리면 글만 나온다
 const bigMap=on=>{go(()=>{T("창고 도면");return maps(on)});$("out").querySelector(".on")?.scrollIntoView({block:"center"})};
@@ -212,7 +219,7 @@ function styleOf(code,tag){const r=BY[code];if(!r)return[el("p","code",code),el(
    el("dl","spec",dt("BIN1"),dd(r[2]?bin(r[2]):mvBtn(code,"자리 넣기","put1")),dt("BIN2"),dd(D.bin2[code]?el("p","bin2",D.bin2[code]):nil()),...(D.bin8?[dt("BIN8"),dd(D.bin8[code]?el("p","bin8",D.bin8[code],isOut(D.bin8[code])?el("span","","입고 막음"):null):nil())]:[]),dt("판매가능재고","w2"),q)),
   !on.length&&cs.length?el("p","sub",noCell(cs)):"",r[2]?el("div","acts",mvBtn(code),on.length?big:null):"",
   mvLine(code),skuNone(code,tag),skuTable(code,tag),...sends(code).map(([rd,i])=>sendBox(rd,i)),
-  el("p","asof",`재고 ${at()} 기준`)]}
+  el("p","asof",`재고 ${at()} 기준`+(SKU?.s[code]&&SKU.at&&SKU.at!==D.stock?.at?`, 컬러별은 ${at(SKU.at)} 기준`:""))]}
 /* 컬러별, 사이즈별 재고 표. sku.json: {at, s: {스타일: [[컬러 코드, 이름]…, [사이즈 코드, 이름]…, 장수[컬러][사이즈]]}}. 자료가 없으면 아무것도 띄우지 않는다.
    모두 0인 컬러와 사이즈는 빼고, 비춘 텍의 것은 0이어도 남긴다. 비춘 칸은 검게 */
 // 비춘 텍을 읽기 쉬운 이름으로. 자료에 없으면(재고 0) 텍의 코드를 그대로 쓴다
