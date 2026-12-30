@@ -90,6 +90,8 @@ details summary{min-height:48px;display:flex;align-items:center;justify-content:
 .ware section{display:none}.ware .cur{display:block}.ware h2{display:none}.ware svg.map{margin-top:16px}
 /* 찾은 결과: 왼쪽 창고 전체, 오른쪽 글 */
 .top2{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:16px;align-items:start}.fars{display:grid;gap:12px;text-align:left}.fars b{font-size:15px;font-weight:600}.fars svg.map{margin-top:4px;max-height:min(430px,58dvh)}
+.spec dd.bcw{grid-column:1/-1;padding:0}.bcd{display:block;width:100%;padding:9px 0 8px;text-align:center;background:#fff;color:#111}.bcd span{display:block;padding:0 6px;font-size:13px;line-height:1.3}.bars{display:block;margin:5px auto 0;height:38px;fill:#000;shape-rendering:crispEdges}
+.big2{margin:0 -20px;padding:22px 0 24px;text-align:center;background:#fff;color:#111}.big2 b{display:block;font-size:20px;font-weight:600}.big2 span{display:block;padding:0 20px;font-size:17px;margin-top:2px}.big2 .bars{height:150px;margin-top:20px}.big2 small{display:block;margin-top:10px;font-size:15px;letter-spacing:.04em}.sku td[data-k]{cursor:pointer}.sku td.pk{box-shadow:inset 0 0 0 2px var(--ink)}
 .side .code{margin:0;font-size:21px}.side .name{font-size:15px;line-height:1.35;margin-top:2px}
 .asof{margin-top:30px;font-size:13px;color:var(--soft)}.tg{margin-top:14px}
 /* 처음 화면과 고르는 화면 */
@@ -220,10 +222,24 @@ function styleOf(code,tag){const r=BY[code];if(!r)return[el("p","code",code),el(
  keep(code);const cs=codesOf(r[2]),on=cs.filter(c=>CELL[c]),n=D.stock?.n[code],q=el("dd","w2",n==null?"-":n.toLocaleString(),n==null?null:el("small","","장"));
  const big=el("button","","도면 크게");big.onclick=()=>bigMap(on);T("상품 재고");const dt=(t,c)=>el("dt",c||"",t),dd=(...k)=>el("dd","",...k),nil=()=>el("p","nil","없음");
  return[top2(on,el("p","code",r[0],rotTag(r[0])),el("p","name",r[1]),
-   el("dl","spec",dt("BIN1"),dd(r[2]?bin(r[2]):mvBtn(code,"자리 넣기","put1")),dt("BIN2"),dd(D.bin2[code]?el("p","bin2",D.bin2[code]):nil()),...(D.bin8?[dt("BIN8"),dd(D.bin8[code]?el("p","bin8",D.bin8[code],isOut(D.bin8[code])?el("span","","입고 막음"):null):nil())]:[]),dt("판매가능재고","w2"),q)),
+   el("dl","spec",dt("BIN1"),dd(r[2]?bin(r[2]):mvBtn(code,"자리 넣기","put1")),dt("BIN2"),dd(D.bin2[code]?el("p","bin2",D.bin2[code]):nil()),...(D.bin8?[dt("BIN8"),dd(D.bin8[code]?el("p","bin8",D.bin8[code],isOut(D.bin8[code])?el("span","","입고 막음"):null):nil())]:[]),dt("판매가능재고","w2"),q,bcOf(code,tag))),
   !on.length&&cs.length?el("p","sub",noCell(cs)):"",r[2]?el("div","acts",mvBtn(code),on.length?big:null):"",
   mvLine(code),skuNone(code,tag),skuTable(code,tag),...sends(code).map(([rd,i])=>sendBox(rd,i)),
   el("p","asof",`재고 ${at()} 기준`+(SKU?.s[code]&&SKU.at&&SKU.at!==D.stock?.at?`, 컬러별은 ${at(SKU.at)} 기준`:""))]}
+/* 상품 바코드(매장 기기의 상품찾기로 찍는 것): Code128, 단품코드 15자리(스타일 10, 컬러 2, 사이즈 3) + 00.
+   스캔한 텍의 단품을, 이름으로 찾았으면 재고가 가장 많은 단품을 먼저 보이고, 재고 표의 칸을 누르면 그 단품으로 바뀐다 */
+function barSvg(t){const k=t.match(/\d*$/)[0].length&~1,c=k<4?0:k,h=t.slice(0,t.length-c),v=[104,...[...h].map(x=>x.charCodeAt(0)-32)];if(c)v.push(99,...t.slice(-c).match(/../g).map(Number));v.push(v.reduce((a,x,i)=>a+x*(i||1),0)%103);
+ let x=10,d="";for(const[i,w]of[...([...v,106].map(n=>P[n]).join(""))].entries()){if(!(i%2))d+=`M${x} 0h${w}v1h-${w}z`;x+=+w}
+ const g=document.createElementNS("http://www.w3.org/2000/svg","svg"),m=x+10;g.innerHTML=`<path d="${d}"/>`;g.setAttribute("viewBox",`0 0 ${m} 1`);g.setAttribute("preserveAspectRatio","none");g.setAttribute("class","bars");g.dataset.t=t;
+ // 가는 막대 하나가 화면 점 몇 개로 딱 떨어지게 너비를 맞춘다. 어긋나면 막대 굵기가 들쭉날쭉해진다
+ requestAnimationFrame(()=>{const w=g.parentNode?.clientWidth||0,r=devicePixelRatio||1;g.style.width=Math.max(1,Math.floor(w*r/m))*m/r+"px"});return g}
+let pk=null;
+function pkOf(code,tag){const k=tag?.color&&tag.size?tag.color+"/"+tag.size:"";if(pk?.code===code&&pk.k===k)return pk;let color=tag?.color,size=tag?.size;
+ if(!k){const x=SKU?.s[code];let m=-1/0;x?.[2].forEach((q,i)=>q.forEach((v,j)=>{if((v||0)>m){m=v||0;color=x[0][i][0];size=x[1][j][0]}}));if(m===-1/0)return null}
+ return pk={code,k,color,size}}
+const pkCode=p=>p.code+p.color+p.size+"00",bcIn=p=>[el("span","",tagName(p.code,p)),barSvg(pkCode(p))],bigIn=p=>[el("b","",p.code),el("span","",tagName(p.code,p)),barSvg(pkCode(p)),el("small","",pkCode(p))];
+function bcOf(code,tag){const p=pkOf(code,tag);if(!p)return null;const b=el("button","bcd",...bcIn(p));b.setAttribute("aria-label","바코드 크게 보기");b.onclick=()=>go(()=>{T("상품 바코드");const p=pkOf(code,tag),t=skuTable(code,tag);return[el("div","big2",...bigIn(p)),...(t?[el("p","sub","컬러와 사이즈는 아래 표에서 고를 수 있어요."),t]:[])]});return el("dd","bcw",b)}
+const pkSet=(td,color,size)=>{Object.assign(pk,{color,size});document.querySelector(".sku .pk")?.classList.remove("pk");td.classList.add("pk");document.querySelector(".bcd")?.replaceChildren(...bcIn(pk));document.querySelector(".big2")?.replaceChildren(...bigIn(pk))};
 /* 컬러별, 사이즈별 재고 표. sku.json: {at, s: {스타일: [[컬러 코드, 이름]…, [사이즈 코드, 이름]…, 장수[컬러][사이즈]]}}. 자료가 없으면 아무것도 띄우지 않는다.
    모두 0인 컬러와 사이즈는 빼고, 비춘 텍의 것은 0이어도 남긴다. 비춘 칸은 검게 */
 // 비춘 텍을 읽기 쉬운 이름으로. 자료에 없으면(재고 0) 텍의 코드를 그대로 쓴다
@@ -231,11 +247,11 @@ const tagName=(code,t)=>{const x=SKU?.s[code],c=x?.[0].find(c=>c[0]===t.color)?.
 const skuNone=(code,t)=>{const x=SKU?.s[code];if(!SKU||!t?.color)return"";const i=x?x[0].findIndex(c=>c[0]===t.color):-1,j=x?x[1].findIndex(z=>z[0]===t.size):-1;return i<0||j<0?el("p","sub tg",`스캔한 텍 ${tagName(code,t)}은 재고가 0장이에요.`):""};
 const skuLoad=WEB?data.catch(()=>{}):fetch("sku.json").then(r=>r.ok?r.json():null).then(j=>{SKU=j},()=>{});
 function skuTable(code,tag){const x=SKU?.s[code];if(!x)return"";const[C,Z,Q]=x,num=v=>(v||0),ci=C.map((c,i)=>i).filter(i=>c0(C[i][0])||Q[i].some(num)).sort((a,b)=>ccmp(C[a][0],C[b][0])),zi=Z.map((z,j)=>j).filter(j=>Z[j][0]===tag?.size||Q.some(q=>num(q[j])));
- function c0(c){return c===tag?.color}if(!ci.length||!zi.length)return"";
+ function c0(c){return c===tag?.color}if(!ci.length||!zi.length)return"";const p=pkOf(code,tag);
  const cell=(v,c="")=>el("td",(v?"":"z ")+c,v==null?"":v.toLocaleString()),th=(t,c)=>{const e=el("th",c||"",t);return e},add=l=>l.reduce((t,v)=>t+num(v),0);
  return el("div","sku",el("table","",
   el("thead","",el("tr","",th(""),...zi.map(j=>th(Z[j][1],Z[j][0]===tag?.size?"at":"")),th("합계"))),
-  el("tbody","",...ci.map(i=>el("tr","",th(C[i][1],c0(C[i][0])?"at":""),...zi.map(j=>cell(Q[i][j],c0(C[i][0])&&Z[j][0]===tag?.size?"me":"")),cell(add(zi.map(j=>Q[i][j])))))),
+  el("tbody","",...ci.map(i=>el("tr","",th(C[i][1],c0(C[i][0])?"at":""),...zi.map(j=>{const c=C[i][0],z=Z[j][0],e=cell(Q[i][j],(c0(c)&&z===tag?.size?"me":"")+(p?.color===c&&p.size===z?" pk":""));if(p){e.dataset.k=c+z;e.onclick=()=>pkSet(e,c,z)}return e}),cell(add(zi.map(j=>Q[i][j])))))),
   ci.length>1?el("tfoot","",el("tr","",th("합계"),...zi.map(j=>cell(add(ci.map(i=>Q[i][j])))),cell(add(ci.flatMap(i=>zi.map(j=>Q[i][j])))))):null))}
 
 // 칸의 상품: 복종 순서(코드 여덟째 글자 C M G W U K A)로, 재고 0은 맨 아래로
