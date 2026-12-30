@@ -306,8 +306,8 @@ const binNow=(c,f)=>(f==="BIN1"?BY[c]?.[2]:D[f==="BIN2"?"bin2":"bin8"]?.[c])||""
 // 비우는 것은 BIN1, BIN2, BIN8 모두 to에 "비움"이라고 적는다. SHOP-LINK에는 빈칸으로 넣는다
 const EMPTY="비움",real=t=>t===EMPTY?"":t;
 // SHOP-LINK에 넣은 것은 자료를 새로 뽑기 전에도 새 자리로 보인다
-const applyDone=()=>{if(!D)return;let n=0;for(const m of Object.values(moves).sort((a,b)=>(a.doneAt||"")<(b.doneAt||"")?-1:1))if(m.state==="done"&&BY[m.code]&&(m.doneAt||"")>(D.at||D.stock?.at||"")&&binNow(m.code,m.field)!==real(m.to)){if(m.field==="BIN1")BY[m.code][2]=real(m.to);else(D[m.field==="BIN2"?"bin2":"bin8"]??={})[m.code]=real(m.to);n++}if(n)binAt()};
-(async()=>{if(WEB){if(!API){mst="off";return}pull();setInterval(()=>{if(!document.hidden&&document.activeElement?.tagName!=="INPUT")pull()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});return}
+const applyDone=()=>{if(!D)return;let n=0;for(const m of Object.values(moves).sort((a,b)=>(a.doneAt||"")<(b.doneAt||"")?-1:1))if(m.state==="done"&&BY[m.code]&&(m.doneAt||"")>=(D.at||D.stock?.at||"")&&binNow(m.code,m.field)!==real(m.to)){if(m.field==="BIN1")BY[m.code][2]=real(m.to);else(D[m.field==="BIN2"?"bin2":"bin8"]??={})[m.code]=real(m.to);n++}if(n)binAt()};
+(async()=>{if(WEB){if(!API){mst="off";return}let n=0;pull();setInterval(()=>{if((++n%3===0||waits().some(m=>m.state!=="fail"))&&!document.hidden&&document.activeElement?.tagName!=="INPUT")pull()},10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});return}
  setInterval(()=>work(),30000);const slow=setTimeout(()=>{if(mst==="load"){mst="off";redo()}},10000);
  try{mdb=await window.claude?.use("db")||null}catch{}
  if(!mdb){clearTimeout(slow);mst="off";return redo()}
