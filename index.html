@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#a6262b">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#111;--soft:#6b6b6b;--line:#e3e3e3;--cell:#efefef;--wall:#fafafa;--hit:#111;--put:#0b8457;--in1:#d5ecdf;--in2:#93cfb2;--dk:#3d3d3d;--red:#a6262b;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:light;--bg:#fff;--ink:#111;--soft:#6b6b6b;--line:#e3e3e3;--cell:#efefef;--wall:#fafafa;--hit:#111;--put:#0b8457;--in1:#d5ecdf;--in2:#93cfb2;--red:#a6262b;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,p{margin:0}button,input{font:inherit;letter-spacing:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
@@ -65,13 +65,13 @@ main{padding:22px 0 calc(104px + var(--bot))}
 [data-v=home][data-tab=find] #form{display:flex}[data-v=home][data-tab=menu] #foot{display:none}
 
 /* 컬러별, 사이즈별 재고 */
-.spec{display:grid;grid-template-columns:54px minmax(0,1fr);margin:10px 0 0;border:1px solid #cfcfcf;border-bottom:0}.spec>*{margin:0;border-bottom:1px solid #cfcfcf;min-height:44px;display:flex;align-items:center}.spec dt{background:var(--dk);border-color:#5b5b5b;color:#fff;font-size:15px;font-weight:500;justify-content:center}.spec dd{padding:2px 4px 2px 12px;flex-wrap:wrap;gap:2px 8px}.spec dt.w2{grid-column:1/-1;min-height:30px;border:0}.spec dd.w2{grid-column:1/-1;justify-content:center;min-height:46px;font-size:24px;font-weight:700;letter-spacing:-.02em;gap:2px;line-height:1.2}.spec dd.w2 small{font-size:17px;font-weight:500}.spec dd.w2{align-items:baseline;align-content:center}
-.spec .bin{font-size:25px}.spec .bin.m{font-size:23px}.spec .bin.s{font-size:20px}.spec .bin2,.spec .bin8{font-size:21px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}.spec .bin8{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}.spec .bin8 span{margin:0}.spec .nil{font-size:17px}.put1{align-self:stretch;font-size:15px;font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:#b0b0b0;text-underline-offset:4px}.row em.n{font-size:16px}.row em.n small{font-weight:400;margin-top:2px}.ctop{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--ink)}.ctop .put1{min-height:44px;padding-left:20px}
+.spec{display:grid;grid-template-columns:56px minmax(0,1fr);margin:10px 0 0;border:1px solid #cfcfcf;border-bottom:0}.spec>*{margin:0;border-bottom:1px solid #cfcfcf;min-height:44px;display:flex;align-items:center}.spec dt{background:var(--red);border-color:#c0686b;color:#fff;font-size:17px;font-weight:600;justify-content:center}.spec dd{padding:2px 4px 2px 10px;flex-wrap:wrap;gap:2px 8px}.spec dt.w2{grid-column:1/-1;min-height:30px;border:0}.spec dd.w2{grid-column:1/-1;justify-content:center;min-height:46px;font-size:32px;font-weight:700;letter-spacing:-.02em;gap:2px;line-height:1.2}.spec dd.w2 small{font-size:20px;font-weight:500}.spec dd.w2{align-items:baseline;align-content:center}
+.spec .bin{font-size:32px;letter-spacing:-.03em}.spec .bin2,.spec .bin8{font-size:27px;font-weight:600;letter-spacing:-.03em;line-height:1.2;color:var(--ink)}.spec dd.ed{padding:0}.spec dd.ed button{display:flex;align-items:center;width:100%;height:100%;min-height:44px;padding:2px 4px 2px 10px;text-align:left}.spec dd.ed button:active{background:#f3f3f3}.spec .bin8{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}.spec .bin8 span{margin:0}.spec .nil{font-size:20px}.put1{align-self:stretch;font-size:15px;font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:#b0b0b0;text-underline-offset:4px}.row em.n{font-size:16px}.row em.n small{font-weight:400;margin-top:2px}.ctop{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--ink)}.ctop .put1{min-height:44px;padding-left:20px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.acts button{min-height:46px;border:1px solid #9a9a9a;font-size:15px;font-weight:600}.acts button:only-child{grid-column:1/-1}
 .sku{margin-top:16px;overflow-x:auto;overscroll-behavior-x:contain}.sku table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 .sku :is(th,td){padding:8px 3px;min-width:33px;text-align:center;font-weight:400;border-bottom:1px solid var(--line);white-space:nowrap}
 .sku :is(th,td):first-child{position:sticky;left:0;background:var(--bg);text-align:left;white-space:normal;min-width:86px;max-width:112px;padding-left:0;font-size:14px;line-height:1.3}
-.sku :is(th,td):last-child{position:sticky;right:0;background:var(--bg);text-align:right;padding-right:0;padding-left:8px;font-weight:600}.sku .z{color:#a0a0a0}.sku thead :is(th,th:first-child,th:last-child){background:var(--dk);color:#fff;font-size:13px;font-weight:500;border:0}.sku thead th:last-child{padding-right:8px}.sku :is(tbody,tfoot) :is(th,td):last-child{padding-right:8px}.sku :is(tbody,tfoot) th{padding-left:8px}.sku tfoot :is(th,td,th:first-child,td:last-child){background:#f1f1f1;font-weight:600}.sku tbody .at{font-weight:700}.sku thead .at{text-decoration:underline;text-underline-offset:4px;font-weight:700}.sku td.me{background:var(--ink);color:#fff;font-weight:600}
+.sku :is(th,td):last-child{position:sticky;right:0;background:var(--bg);text-align:right;padding-right:0;padding-left:8px;font-weight:600}.sku .z{color:#a0a0a0}.sku thead :is(th,th:first-child,th:last-child){background:var(--red);color:#fff;font-size:15px;font-weight:600;border:0}.sku thead th:last-child{padding-right:8px}.sku :is(tbody,tfoot) :is(th,td):last-child{padding-right:8px}.sku :is(tbody,tfoot) th{padding-left:8px}.sku tfoot :is(th,td,th:first-child,td:last-child){background:#f1f1f1;font-weight:600}.sku tbody .at{font-weight:700}.sku thead .at{text-decoration:underline;text-underline-offset:4px;font-weight:700}.sku td.me{background:var(--ink);color:#fff;font-weight:600}
 /* 적재, 회전, 도면 */
 .gap{margin-top:20px}.big{font-size:23px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
 .seg{display:flex;gap:22px;margin-top:14px;border-bottom:1px solid var(--line)}.seg button{min-height:46px;font-size:16px;font-weight:500;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px}.seg [aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
@@ -88,10 +88,11 @@ details summary{min-height:48px;display:flex;align-items:center;justify-content:
 .co{margin-top:12px;font-size:15px}.co div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{min-height:44px;padding:0 12px;border:1px solid #b5b5b5}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .pick{width:100%;height:48px;margin-top:12px;border:1px solid #9a9a9a;border-radius:0;background:var(--bg);color:inherit;font:inherit;padding:0 12px}
 .ware section{display:none}.ware .cur{display:block}.ware h2{display:none}.ware svg.map{margin-top:16px}
+#dl{width:calc(100% - 24px);max-width:496px;max-height:calc(100dvh - var(--top) - 72px);margin:calc(var(--top) + 60px) auto auto;padding:8px 20px 20px;border:0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}#dl::backdrop{background:rgba(0,0,0,.5)}html:has(#dl[open]){overflow:hidden}.dlh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.dlh b{font-size:20px;font-weight:700}.dlh button{width:44px;height:44px;margin-right:-12px;display:grid;place-items:center}
 /* 찾은 결과: 맨 위에 스타일코드와 사진 칸, 그 아래 왼쪽 BIN, 오른쪽 창고 전체 */
-.hd{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:12px;align-items:start;margin-bottom:28px}.hd.nomap{margin-bottom:16px}.pbox{width:80px;height:80px;display:grid;place-items:center;background:#f1f1f1;color:#b0b0b0}.pbox svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:12px;align-items:start;margin-bottom:28px}.hd.nomap{margin-bottom:16px}.pbox{width:80px;height:80px;display:grid;place-items:center;background:#f1f1f1;color:#b0b0b0}.pbox img{display:block;width:80px;height:80px;object-fit:contain;background:#fff}.pbox svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5}
 .top2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.97fr);gap:12px;align-items:stretch}.fars{align-content:start}.top2 .side{display:flex;flex-direction:column}.top2 .spec{margin:0;flex:1 0 auto;max-height:470px;grid-auto-rows:auto;align-content:stretch}.fars{display:grid;gap:32px;text-align:left}.fars span{position:relative;display:block}.fars b{position:absolute;left:0;bottom:100%;font-size:14px;line-height:22px;font-weight:600}.fars svg.map{margin:0;max-height:min(430px,58dvh)}
-.spec dd.bcw{grid-column:1/-1;padding:0}.bcd{display:block;width:100%;padding:9px 0 8px;text-align:center;background:#fff;color:#111}.bcd span{display:block;padding:0 6px;font-size:14px;line-height:1.3}.bars{display:block;margin:5px auto 0;height:38px;fill:#000;shape-rendering:crispEdges}
+.spec dd.bcw{grid-column:1/-1;padding:0}.bcd{display:block;width:100%;padding:9px 0 8px;text-align:center;background:#fff;color:#111}.bcd span{display:block;padding:0 6px;font-size:16px;line-height:1.3}.bars{display:block;margin:5px auto 0;height:44px;fill:#000;shape-rendering:crispEdges}
 .big2{margin:0 -20px;padding:22px 0 24px;text-align:center;background:#fff;color:#111}.big2 b{display:block;font-size:20px;font-weight:600}.big2 span{display:block;padding:0 20px;font-size:17px;margin-top:2px}.big2 .bars{height:150px;margin-top:20px}.big2 small{display:block;margin-top:10px;font-size:15px;letter-spacing:.04em}.sku td[data-k]{cursor:pointer}.sku td.pk{box-shadow:inset 0 0 0 2px var(--ink)}
 .hd .code{margin:0;font-size:min(36px,9.2vw);line-height:1.15;font-weight:700;letter-spacing:-.035em}.hd .name{font-size:17px;line-height:1.35;margin-top:4px}
 .asof{margin-top:30px;font-size:13px;color:var(--soft)}.tg{margin-top:14px}
@@ -148,6 +149,7 @@ svg.map{display:block;width:100%;height:auto;margin-top:8px}
  <form id="form"><input id="q" aria-label="스타일코드, 상품 이름, 자리" placeholder="스타일코드, 상품 이름, 자리" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button aria-label="찾기"><svg class="i" width="24" height="24" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg></button></form></header>
 <main class="w"><p id="no" role="alert" hidden></p><div class="two" id="alt" hidden><button id="copy">주소 복사</button><label>사진으로 찍기<input type="file" id="shot" accept="image/*" capture="environment"></label></div><div id="out"></div></main>
 <div id="foot"><div class="ftb"><button id="back"><svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg>뒤로</button><button id="home"><svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h4.500v-6h3v6H18V10"/></svg>홈</button><button id="go"><svg width="28" height="22" viewBox="0 0 28 22" fill="currentColor" aria-hidden="true"><path d="M0 0h3v22H0zM5 0h1.500v22H5zM9 0h4v22H9zM15 0h1.500v22H15zM19 0h3v22h-3zM24 0h1.500v22H24zM27 0h1v22h-1z"/></svg><span id="gt">바코드 스캔</span></button></div></div>
+<dialog id="dl" aria-label="BIN 바꾸기"></dialog>
 <script src="plan.js"></script>
 <script src="code128.js"></script>
 <script src="zxing/iife/reader/index.js"></script>
@@ -216,18 +218,22 @@ const maps=cells=>[1,2].filter(m=>cells.some(c=>CELL[c]?.m===m)).map(m=>map(m,{o
 // 찾은 결과: 왼쪽에 BIN, 오른쪽에 창고 전체. 도면을 누르면 숫자가 보이는 큰 도면이 나온다. 도면에 없는 자리면 BIN만 나온다
 const bigMap=on=>{go(()=>{T("창고 도면");return maps(on)});$("out").querySelector(".on")?.scrollIntoView({block:"center"})};
 const top2=(cells,spec)=>{const on=cells.filter(c=>CELL[c]);if(!on.length)return spec;const b=el("button","fars",...[1,2].filter(m=>on.some(c=>CELL[c].m===m)).map(m=>el("span","",el("b","",m+"창고"),far(m,on))));b.setAttribute("aria-label","도면 크게 보기");b.onclick=()=>bigMap(on);return el("div","top2",el("div","side",spec),b)};
-// 상품 사진 칸. 사진 자료가 아직 없어 빈칸 그림만 보인다
-const picBox=()=>{const e=el("div","pbox");e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.4"/></svg>';return e};
+// 상품 사진 칸. 사진 주소는 자료의 img(b: 앞부분, s: 스타일마다 뒷부분). 없거나 안 열리면 빈칸 그림만 보인다
+const picBox=code=>{const e=el("div","pbox");e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.4"/></svg>';const u=D.img?.s[code];if(u){const i=new Image();i.alt="상품 사진";i.decoding="async";i.referrerPolicy="no-referrer";i.onload=()=>e.replaceChildren(i);i.src=D.img.b+u}return e};
 // BIN8에 OUT이 적혀 있으면 본사가 이 상품을 보내지 않는다
 const isOut=v=>/^out$/i.test(v||"");
 const noCell=cs=>cs.every(c=>/^3S0[78]$/.test(c))?"지금은 없어진 자리예요.":"평면도에 아직 그려지지 않은 칸이에요.";
 const line=(r,right=r[2])=>{const b=el("button","row",el("span","",el("strong","",r[0],rotTag(r[0])),el("small","",r[1])),right==null?null:!right&&D.bin2[r[0]]?el("em","t b2",el("small","","BIN2"),D.bin2[r[0]]):el("em",!right?"t no":codesOf(right).length&&right.length<6?"":"t",right||"자리 없음"));b.onclick=()=>go(()=>styleOf(r[0]));return b};
+// 자리 글자를 칸에 꽉 차게. 길면 한 줄에 들어갈 때까지 줄이고, 21px로도 안 되면 두 줄로 나눈다
+const fitBin=e=>{const w=(e.parentNode?.clientWidth||0)-14;if(w<1)return;let n=parseFloat(getComputedStyle(e).fontSize);e.style.cssText="flex:none;white-space:nowrap";while(e.offsetWidth>w&&n>21)e.style.fontSize=--n+"px";if(e.offsetWidth>w)e.style.cssText="font-size:22px"};
 function styleOf(code,tag){const r=BY[code];if(!r)return[el("p","code",code),el("p","name","자료에 없는 상품이에요.")];
  keep(code);const cs=codesOf(r[2]),on=cs.filter(c=>CELL[c]),n=D.stock?.n[code],q=el("dd","w2",n==null?"-":n.toLocaleString(),n==null?null:el("small","","장"));
- const big=el("button","","도면 크게");big.onclick=()=>bigMap(on);T("상품 재고");const dt=(t,c)=>el("dt",c||"",t),dd=(...k)=>el("dd","",...k),nil=()=>el("p","nil","없음");
- return[el("div","hd"+(on.length?"":" nomap"),el("div","",el("p","code",r[0],rotTag(r[0])),el("p","name",r[1])),picBox()),top2(on,
-   el("dl","spec",dt("BIN1"),dd(r[2]?bin(r[2]):mvBtn(code,"자리 넣기","put1")),dt("BIN2"),dd(D.bin2[code]?el("p","bin2",D.bin2[code]):nil()),...(D.bin8?[dt("BIN8"),dd(D.bin8[code]?el("p","bin8",D.bin8[code]):nil())]:[]),dt("판매가능재고","w2"),q,bcOf(code,tag))),
-  !on.length&&cs.length?el("p","sub",noCell(cs)):"",r[2]?el("div","acts",mvBtn(code),on.length?big:null):"",
+ T("상품 재고");const dt=(t,c)=>el("dt",c||"",t),size=(c,t)=>{const e=el("p",c,t);requestAnimationFrame(()=>fitBin(e));return e},
+  // BIN 칸을 누르면 바꾸는 창이 뜬다
+  ed=(f,c,v)=>{const b=el("button","",v?size(c,v):el("p","nil","없음"));b.setAttribute("aria-label",`${f} ${v||"없음"}, 눌러서 바꾸기`);b.onclick=()=>binBox(code,f);return el("dd","ed",b)};
+ return[el("div","hd"+(on.length?"":" nomap"),el("div","",el("p","code",r[0],rotTag(r[0])),el("p","name",r[1])),picBox(r[0])),top2(on,
+   el("dl","spec",dt("BIN1"),ed("BIN1","bin",r[2]),dt("BIN2"),ed("BIN2","bin2",D.bin2[code]),...(D.bin8?[dt("BIN8"),ed("BIN8","bin8",D.bin8[code])]:[]),dt("판매가능재고","w2"),q,bcOf(code,tag))),
+  !on.length&&cs.length?el("p","sub",noCell(cs)):"",
   mvLine(code),skuNone(code,tag),skuTable(code,tag),...sends(code).map(([rd,i])=>sendBox(rd,i)),
   el("p","asof",`재고 ${at()} 기준`+(SKU?.s[code]&&SKU.at&&SKU.at!==D.stock?.at?`, 컬러별은 ${at(SKU.at)} 기준`:""))]}
 /* 상품 바코드(매장 기기의 상품찾기로 찍는 것): Code128, 단품코드 15자리(스타일 10, 컬러 2, 사이즈 3) + 00.
@@ -319,29 +325,33 @@ const cleanBin=t=>t.trim().toUpperCase().replace(/\s+/g," ").replace(/^([123]) ?
 const late=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error("LATE")),12000))]);
 const waits=()=>Object.values(moves).filter(m=>m.state!=="done").sort((a,b)=>a.at<b.at?1:-1);
 const mvLine=code=>{const box=el("div"),draw=()=>{box.replaceChildren(...waits().filter(m=>m.code===code).map(m=>el("p","wait",m.field==="BIN8"?"BIN8 ":`${m.field} 새 자리 `,el("b","",m.to),m.state==="doing"?" 넣는 중":m.state==="fail"?" 못 넣음":" 대기")))};draw();redo=draw;return box};
-const mvBtn=(code,t="자리 바꾸기",c="")=>{const b=el("button",c,t);b.onclick=()=>{const cam=document.body.dataset.v==="scan";mv={code,field:"BIN1",to:""};if(cam){result=moveOf;paint(moveOf);$("hint").textContent=nextHint();scrollTo(0,0)}else go(moveOf)};return b};
+// 결과 화면 위에 뜨는 창. 한 BIN만 바꾼다. 라벨을 스캔하려면 자리 바꾸기 화면으로 넘어간다
+const binBox=(code,field)=>{const d=$("dl"),was=redo,x=el("button"),sc=el("button","end","새 자리 스캔");mv={code,field,to:""};x.innerHTML='<svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.setAttribute("aria-label","닫기");x.onclick=()=>d.close();
+ sc.onclick=()=>{const m=mv;d.onclose=null;d.close();d.replaceChildren();mv=m;go(moveOf);start()};d.onclose=()=>{mv=null;redo=was;d.replaceChildren();was()};d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)d.close()}};
+ const box=mvForm(()=>d.close(),field==="BIN8"?null:sc);d.replaceChildren(el("div","dlh",el("b","",field+" 바꾸기"),x),box);const dr=redo;redo=()=>{was();dr()};d.showModal();d.scrollTop=0};
 const nextHint=()=>bx?bx.msg||cName(bx.c)+"에 담을 상품을 스캔해 주세요":!mv?.code?"상품 텍을 스캔해 주세요":mv.field==="BIN8"?"OUT이나 비우기를 눌러 주세요":!mv.to?"새 자리 라벨을 스캔해 주세요":"맞으면 담기를 눌러 주세요";
 // 비춘 것: 상품이면 바꿀 상품, 자리 라벨이면 새 자리
 const mvScan=k=>{if(k.style){if(mv.code!==k.style)mv={code:k.style,field:mv.field,to:""};mv.msg=""}else if(mv.code){if(mv.field!=="BIN8")mv.to=k.cell;mv.msg=""}else mv.msg="상품 텍을 먼저 스캔해 주세요."};
 function moveOf(){T("자리 바꾸기");mv??={code:"",field:"BIN1",to:""};const r=BY[mv.code];$("gt").textContent=r?"새 자리 스캔":"상품 스캔";
  if(!r)return[el("p","big",mv.ok?"담았어요":"상품 텍을 스캔해 주세요"),el("p","sub",mv.ok||(mv.code?mv.code+"은 자료에 없는 상품이에요.":mv.msg||""))];
- const box=el("div"),inp=el("input","new"),ft=el("div","ft"),b=el("button","end ok","목록에 담기"),del=el("button","del","목록에서 빼기"),note=el("p","sub"),segs=el("div");
+ // 담으면 카메라를 끄고 앞 화면으로 돌아간다
+ return[el("p","code",r[0],rotTag(r[0])),el("p","name",r[1]),mvForm(()=>{if(document.body.dataset.v==="scan")stop();result=null;mv=null;if(trail.at(-1)?.f===moveOf)trail.pop();back()})]}
+// 새 자리를 적는 칸. 자리 바꾸기 화면과 창이 같이 쓴다. sc는 창에만 있는 스캔 버튼이고, null이나 버튼을 받으면 BIN 하나만 바꾼다
+function mvForm(done,sc){const one=sc!==undefined,box=el("div"),inp=el("input","new"),ft=el("div","ft"),b=el("button","end ok","목록에 담기"),del=el("button","del","목록에서 빼기"),note=el("p","sub"),segs=el("div");
  inp.placeholder="새 자리 적기";inp.maxLength=20;inp.autocomplete="off";inp.setAttribute("autocapitalize","characters");inp.setAttribute("enterkeyhint","done");inp.setAttribute("aria-label","새 자리");
  const big=(t,c)=>el("b",!t?"no":(c||"")+(t.length>6?" l":""),t||"없음");
  const draw=()=>{const w=moves[mid(mv.code,mv.field)]||null,from=binNow(mv.code,mv.field),lock=w?.state==="doing",same=mv.to&&mv.to===from;
-  segs.replaceChildren(seg(["BIN1","BIN2",...(D.bin8?["BIN8"]:[])].map(f=>[f,f]),mv.field,f=>{mv.field=f;mv.to="";inp.value="";draw();if(document.body.dataset.v==="scan")$("hint").textContent=nextHint()}));
+  if(!one)segs.replaceChildren(seg(["BIN1","BIN2",...(D.bin8?["BIN8"]:[])].map(f=>[f,f]),mv.field,f=>{mv.field=f;mv.to="";inp.value="";draw();if(document.body.dataset.v==="scan")$("hint").textContent=nextHint()}));
   ft.replaceChildren(el("div","",el("small","","지금"),big(from,"old")),el("span","","→"),el("div","",el("small","",mv.to||!w?(mv.field==="BIN8"?"새로 적을 것":"새 자리"):"목록에 담긴 것"),mv.to||w?big(mv.to||w.to):el("b","no","아직 없어요")));
   note.textContent=lock?"지금 SHOP-LINK에 넣는 중이라 고칠 수 없어요.":same?"지금 자리와 같아요.":mst==="off"?"목록을 저장하는 곳을 열지 못했어요. 인터넷을 확인하고 새로고침해 주세요.":w?.state==="fail"&&!mv.to?"못 넣었어요. "+(w.note||""):"";note.hidden=!note.textContent;
-  const b8=mv.field==="BIN8",stop8=lock||mst==="off";$("gt").textContent=b8?"상품 스캔":"새 자리 스캔";inp.hidden=b.hidden=pickMap.hidden=b8;out.hidden=!b8;outB.disabled=stop8||isOut(w?w.to:from);freeB.disabled=stop8||!from||w?.to===EMPTY;
+  const b8=mv.field==="BIN8",stop8=lock||mst==="off";if(!one)$("gt").textContent=b8?"상품 스캔":"새 자리 스캔";inp.hidden=b.hidden=pickMap.hidden=b8;out.hidden=!b8;outB.disabled=stop8||isOut(w?w.to:from);freeB.disabled=stop8||!from||w?.to===EMPTY;
   b.disabled=lock||same||!mv.to||mst==="off";inp.disabled=lock;del.hidden=!w||lock};
  const pickMap=el("details","",el("summary","","도면에서 고르기")),outB=el("button","end","OUT 담기"),freeB=el("button","end","비우기 담기"),out=el("div","outs",outB,freeB);
  outB.onclick=()=>{mv.to="OUT";b.onclick()};freeB.onclick=()=>{mv.to=EMPTY;b.onclick()};
  inp.value=mv.to;inp.oninput=()=>{mv.to=cleanBin(inp.value);draw()};inp.onkeydown=e=>{if(e.key==="Enter")inp.blur()};
  b.onclick=()=>{tell("");put(mv.code,mv.field,mv.to);done()};del.onclick=()=>{tell("");drop(mv);done()};
- // 담으면 카메라를 끄고 앞 화면으로 돌아간다
- const done=()=>{if(document.body.dataset.v==="scan")stop();result=null;mv=null;if(trail.at(-1)?.f===moveOf)trail.pop();back()};
- pickMap.ontoggle=()=>{if(pickMap.children.length<2)pickMap.append(wares({tap:c=>{mv.to=c==="2창후방"?"2창후방잡화":c;inp.value=mv.to;draw();scrollTo({top:0})}}))};
- draw();redo=draw;box.append(segs,ft,inp,note,out,b,del,pickMap);return[el("p","code",r[0],rotTag(r[0])),el("p","name",r[1]),box]}
+ pickMap.ontoggle=()=>{if(pickMap.children.length<2)pickMap.append(wares({tap:c=>{mv.to=c==="2창후방"?"2창후방잡화":c;inp.value=mv.to;draw();(one?$("dl"):window).scrollTo({top:0})}}))};
+ draw();redo=draw;box.append(...[segs,ft,inp,sc,note,out,b,del,pickMap].filter(Boolean));return box}
 
 /* 도면에서 보는 들어올 것. 칸에 적힌 자리가 여럿이면(1A04-06) 장수는 첫 칸에 한 번만 센다 */
 const inHead=()=>md(D.ipgo?.date)+(D.ipgo?.date>=today()?" 들어올 것":" 입고"),sum=l=>l.reduce((t,r)=>t+r.q,0);
@@ -438,7 +448,7 @@ function home(t=tab){tab=t;trail=[];rootY=0;$("q").value="";tell("");$("alt").hi
 const prev=()=>{tell("");if(trail.length){trail.pop();back()}else home("menu")};$("back").onclick=prev;$("home").onclick=()=>home("menu");$("sch").onclick=()=>{home("find");$("q").focus()};
 // 새 주소에서는 휴대폰의 뒤로 가기(화면 밀기)도 어플 안에서 한 칸 뒤로 간다. 고르는 화면에서만 밖으로 나간다
 function mark(){if(WEB&&(tab!=="menu"||trail.length||stream)&&!history.state?.in)history.pushState({in:1},"")}
-if(WEB)addEventListener("popstate",()=>{if(stream)shut();else if(tab!=="menu"||trail.length)prev();mark()});
+if(WEB)addEventListener("popstate",()=>{if($("dl").open)$("dl").close();else if(stream)shut();else if(tab!=="menu"||trail.length)prev();mark()});
 function search(raw){const t=raw.trim().toUpperCase(),s=t.replace(/[\s\-]/g,"");if(!s)return home("find");
  const b=s.match(/^([123]?)([A-Z])(\d{1,2})$/);
  if(b){const c=(b[1]?[b[1]]:["2","1","3"]).map(w=>w+b[2]+pad(+b[3])).filter(c=>CELL[c]||AT[c]||AT2[c]);if(c.length===1||b[1]&&c.length)return go(()=>cellOf(c[0]));
