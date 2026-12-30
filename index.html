@@ -200,6 +200,7 @@ main{padding-bottom:calc(120px + var(--bot))}
 .menu section:first-child .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 [data-v=home][data-tab=map] .ware svg.map{max-height:max(500px,calc(100dvh - 338px - var(--top)))}.ware.one{padding-top:16px;--hit:var(--red)}.ware.one :is(section,h2){display:block}
 button.wait{display:block;width:100%;text-align:left}
+button.wait{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:10px 16px;color:var(--soft);font-size:15px}.wait b{font-weight:500}.wait em{font-style:normal}.wait small{width:100%;font-size:14px}.wait.bad{padding:14px 16px;background:var(--red);color:#fff;font-size:16px}.wait.bad :is(b,em){font-weight:600}
 </style></head><body data-v="home" data-tab="find">
 <div id="hello" aria-hidden="true"></div>
 <div id="scan" hidden><video id="cam" playsinline muted></video><div id="box"></div><p id="hint" role="status"></p>
@@ -220,7 +221,7 @@ if(navigator.standalone){document.documentElement.classList.add("ios")}
 const $=i=>document.getElementById(i),{map,far,CELL,codesOf,binSort,el,pad}=Plan;
 // WEB: 깃허브 주소로 쓰는 판. 재고 자료와 바꾼 자리는 구글 시트에서 받고, 시트 쪽 주소는 받은 링크의 # 뒤에만 있다(이 파일에는 적지 않는다)
 const WEB=true,KEY=WEB?/^#([\w-]{40,120})$/.exec(location.hash)?.[1]:"",API=KEY&&`https://script.google.com/macros/s/${KEY}/exec`;
-const call=async(o,ms)=>{if(!API)throw Error("LINK");const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(typeof o==="string"?`${API}?app=scan&f=${encodeURIComponent(o)}`:API,typeof o==="string"?{signal:c.signal}:{method:"POST",body:JSON.stringify({app:"scan",...o}),signal:c.signal}),j=await r.json();if(j.error)throw Error(j.error);return j}catch(e){throw e.name==="AbortError"?Error("LATE"):e}finally{clearTimeout(t)}};
+const call=async(o,ms)=>{if(!API)throw Error("LINK");const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(typeof o==="string"?`${API}?app=scan&f=${encodeURIComponent(o)}`:API,typeof o==="string"?{signal:c.signal}:{method:"POST",keepalive:true,body:JSON.stringify({app:"scan",...o}),signal:c.signal}),j=await r.json();if(j.error)throw Error(j.error);return j}catch(e){throw e.name==="AbortError"?Error("LATE"):e}finally{clearTimeout(t)}};
 const LINK=location.href,view=v=>document.body.dataset.v=v;
 
 /* 자료. 회사 자료는 이 파일에 적지 않고 따로 받는다 */
@@ -344,7 +345,7 @@ const cellIn=(c,code)=>{if(!BY[code])return code+"은 자료에 없는 상품이
  if(m&&codesOf(BY[code][2]).includes(c))drop(m);else put(code,"BIN1",c===REAR?"2창후방잡화":c);bx.list=[code,...bx.list.filter(x=>x!==code)];return code+" 담았어요"};
 // 담은 것을 물리면 원래 자리로 돌아가고, 원래 이 칸에 있던 것이면 그 BIN을 비운다
 const cellOut=(c,code,f)=>{const m=pend(code,f);if(m?.state==="doing")return tell(code+"은 지금 넣는 중이라 뺄 수 없어요.");if(codesOf(binNow(code,f)).includes(c))put(code,f,EMPTY);else if(m)drop(m)};
-const cellRow=(r,c,f)=>{const n=have(r),m=pend(r[0],f),b2=f==="BIN2",k=r[0]+"/"+f,v=m?m.to:r[2],ck=el("button","ckb",el("i","ck")),b=el("button","row",D.img?thumb(r[0]):null,el("span","",el("strong","",r[0],rotTag(r[0]),m?el("b","tag w","대기"):null),el("small","",r[1])),el("em",n?"n":"n no",n.toLocaleString()+"장",!b2&&v!==c?el("small","",v):null));
+const cellRow=(r,c,f)=>{const n=have(r),m=pend(r[0],f),b2=f==="BIN2",k=r[0]+"/"+f,v=m?m.to:r[2],ck=el("button","ckb",el("i","ck")),b=el("button","row",D.img?thumb(r[0]):null,el("span","",el("strong","",r[0],rotTag(r[0]),m?el("b",stuck(m)?"tag":"tag w",sayOf(m)):null),el("small","",r[1])),el("em",n?"n":"n no",n.toLocaleString()+"장",!b2&&v!==c?el("small","",v):null));
  const on=()=>ck.setAttribute("aria-pressed",ed.s.has(k));ck.setAttribute("aria-label",r[0]+" 고르기");on();ck.onclick=()=>{ed.s.has(k)?ed.s.delete(k):ed.s.add(k);on();ed.draw()};b.onclick=()=>go(()=>styleOf(r[0]));return el("div","crow",ck,b)};
 /* 실행 취소: 지우기 전의 자리(대기 중이던 새 자리가 있었으면 그것)로 되돌린다. 아직 대기면 대기를 물리고, 이미 SHOP-LINK에 들어갔으면 원래 자리를 다시 담는다.
    그사이 다른 사람이 새 자리를 담았거나 바꾼 것은 건드리지 않는다 */
@@ -382,13 +383,17 @@ let moves={},mdb=null,mst="load",mv=null;const LIVE=["wait","fail"],mid=(c,f,w)=
 const who=(()=>{if(!WEB)return"";let w=store.get("phone")||store.get("who");if(!w){w="폰"+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>"23456789ABCDEFGHJKMNPQRSTUVWXYZ"[x%31]).join("");store.set("phone",w)}return w})();
 /* srv는 받은 목록, todo는 아직 보내지 못한 것(이 휴대폰에 남아 있어서 끊겨도 다시 보낸다). 화면에는 둘을 합친 moves를 보인다 */
 let srv=[],todo=store.get("todo")||[],busy=false,bad="";const kOf=o=>mid(o.code,o.field),openOf=k=>srv.filter(m=>m.state!=="done"&&kOf(m)===k);
-const calc=()=>{moves={};for(const m of[...srv].sort((a,b)=>(a.at||"")<(b.at||"")?-1:1))moves[kOf(m)+(m.state==="done"?"@"+m.doneAt:"")]=m;for(const o of todo)if(o.op==="del")delete moves[kOf(o)];else moves[kOf(o)]={...o,state:"wait"}};
+const calc=()=>{moves={};for(const m of[...srv].sort((a,b)=>(a.at||"")<(b.at||"")?-1:1))moves[kOf(m)+(m.state==="done"?"@"+m.doneAt:"")]=m;for(const o of todo)if(o.op==="del")delete moves[kOf(o)];else moves[kOf(o)]={...o,state:"wait",mine:1}};
+// 직원 주소에서는 윈도우 컴퓨터의 크롬 프로그램이 30초마다 SHOP-LINK에 저장한다(12/31 07:42 시험 성공). 평소에는 "저장 중"만 작게,
+// 저장이 안 되고 있는 것만 빨갛게 보인다. 5분이 지나도 그대로면 그 컴퓨터가 꺼진 것으로 본다. WEB이 아니면 저장하는 곳이 없어 "대기"다
+const ago=m=>(Date.now()-new Date((m.at||"").replace(" ","T")+":00+09:00"))/6e4,stuck=m=>m.state==="fail"||!!m.mine&&(!!bad||mst==="off")||WEB&&!m.mine&&ago(m)>=5;
+const sayOf=m=>m.state==="fail"?"저장 못 함":m.mine&&stuck(m)?"아직 못 보냄":!WEB?m.state==="doing"?"넣는 중":"대기":stuck(m)?"아직 저장 안 됨":"저장 중";
 const take=l=>{srv=l;mst="on";calc();applyDone();redo()};
 async function send(o){const k=kOf(o),{op,...d}=o;if(!WEB){await late(op==="del"?mdb.doc("moves/"+k).delete():mdb.doc("moves/"+k).set({...d,state:"wait"}));srv=srv.filter(m=>m.state==="done"||kOf(m)!==k);if(op!=="del")srv.push({...d,state:"wait"});return}
  // 시트는 담은 휴대폰(who)마다 줄이 따로라서, 이미 있는 줄의 것을 고치고 겹친 줄은 지운다
  const[w=who,...more]=[...new Set(openOf(k).map(m=>m.who))].reverse();
  srv=(await call({...d,op,who:w},30000)).moves;for(const x of more)srv=(await call({op:"del",code:d.code,field:d.field,who:x},30000)).moves}
-async function work(){if(busy||!todo.length||mst!=="on")return;busy=true;try{while(todo.length){const o=todo[0];try{await send(o)}catch(e){const m=e?.message;if(!["BUSY","BAD","FULL"].includes(m)){bad=`아직 저장하지 못한 것이 ${todo.length}개 있어요. 인터넷을 확인해 주세요.`;tell(bad);break}tell(m==="BUSY"?o.code+"은 지금 SHOP-LINK에 넣는 중이라 고칠 수 없어요.":m==="FULL"?"대기가 너무 많아 더 담지 못했어요.":o.code+"을 담지 못했어요.")}
+async function work(){if(busy||!todo.length||mst!=="on")return;busy=true;try{while(todo.length){const o=todo[0];try{await send(o)}catch(e){const m=e?.message;if(!["BUSY","BAD","FULL"].includes(m)){bad=`아직 저장하지 못한 것이 ${todo.length}개 있어요. 인터넷을 확인해 주세요.`;tell(bad);redo();break}tell(m==="BUSY"?o.code+"은 지금 SHOP-LINK에 넣는 중이라 고칠 수 없어요.":m==="FULL"?"대기가 너무 많아 더 담지 못했어요.":o.code+"을 담지 못했어요.")}
    todo.shift();store.set("todo",todo);if(!todo.length&&bad){if($("no").textContent===bad)tell("");bad=""}calc();applyDone();redo()}}finally{busy=false}}
 const add=o=>{const k=kOf(o);todo=todo.filter((x,i)=>busy&&!i||kOf(x)!==k);todo.push(o);store.set("todo",todo);calc();work()};
 const put=(code,field,to)=>add({op:"put",code,name:BY[code]?.[1]||"",field,from:binNow(code,field),to,at:now2()}),drop=m=>add({op:"del",code:m.code,field:m.field});
@@ -408,7 +413,7 @@ const applyDone=()=>{if(!D)return;let n=0;for(const m of Object.values(moves).so
 const cleanBin=t=>t.trim().toUpperCase().replace(/\s+/g," ").replace(/^([123]) ?([A-Z]) ?(\d)$/,"$1$20$3").replace(/^([123]) ?([A-Z]) ?(\d\d)$/,"$1$2$3");
 const late=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error("LATE")),12000))]);
 const waits=()=>Object.values(moves).filter(m=>m.state!=="done").sort((a,b)=>a.at<b.at?1:-1);
-const mvLine=code=>{const box=el("div"),draw=()=>{box.replaceChildren(...waits().filter(m=>m.code===code).map(m=>{const b=el("button","wait",m.field==="BIN8"?"BIN8 ":`${m.field} 새 자리 `,el("b","",m.to),m.state==="doing"?" 넣는 중":m.state==="fail"?" 못 넣음":" 대기");b.onclick=()=>binBox(code,m.field);return b}))};draw();redo=draw;return box};
+const mvLine=code=>{const box=el("div"),draw=()=>{box.replaceChildren(...waits().filter(m=>m.code===code).map(m=>{const no=stuck(m),b=el("button",no?"wait bad":"wait",el("span","",m.field+" → ",el("b","",m.to)),el("em","",sayOf(m)),no&&m.note?el("small","",m.note):null);b.onclick=()=>binBox(code,m.field);return b}))};draw();redo=draw;return box};
 // 화면 위에 뜨는 창. 바깥이나 X를 누르면 닫힌다
 const popup=(title,kids,end,cls="")=>{const d=$("dl"),x=el("button");x.innerHTML='<svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.setAttribute("aria-label","닫기");x.onclick=()=>d.close();
  d.onclose=()=>{d.replaceChildren();end?.()};d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)d.close()}};
@@ -420,7 +425,7 @@ swipe($("dl"),(x,y)=>$("dl").className==="up"&&y>70&&y>Math.abs(x));swipe($("sid
 const binBox=(code,field)=>{const d=$("dl"),was=redo,sc=el("button","end","새 자리 스캔");mv={code,field,to:""};
  sc.onclick=()=>{const m=mv;d.onclose=null;d.close();d.replaceChildren();mv=m;go(moveOf);start()};
  const box=mvForm(()=>d.close(),field==="BIN8"?null:sc),dr=redo;redo=()=>{was();dr()};popup(field+" 바꾸기",[box],()=>{mv=null;redo=was;was()})};
-const nextHint=()=>bx?bx.msg||cName(bx.c)+"에 담을 상품을 스캔해 주세요":!mv?.code?"상품 텍을 스캔해 주세요":mv.field==="BIN8"?"OUT이나 비우기를 눌러 주세요":!mv.to?"새 자리 라벨을 스캔해 주세요":"맞으면 담기를 눌러 주세요";
+const nextHint=()=>bx?bx.msg||cName(bx.c)+"에 담을 상품을 스캔해 주세요":!mv?.code?"상품 텍을 스캔해 주세요":mv.field==="BIN8"?"OUT이나 비우기를 눌러 주세요":!mv.to?"새 자리 라벨을 스캔해 주세요":WEB?"맞으면 저장을 눌러 주세요":"맞으면 담기를 눌러 주세요";
 // 비춘 것: 상품이면 바꿀 상품, 자리 라벨이면 새 자리
 const mvScan=k=>{if(k.style){if(mv.code!==k.style)mv={code:k.style,field:mv.field,to:""};mv.msg=""}else if(mv.code){if(mv.field!=="BIN8")mv.to=k.cell;mv.msg=""}else mv.msg="상품 텍을 먼저 스캔해 주세요."};
 function moveOf(){T("자리 바꾸기");mv??={code:"",field:"BIN1",to:""};const r=BY[mv.code];$("gt").textContent=r?"새 자리 스캔":"상품 스캔";
@@ -428,16 +433,16 @@ function moveOf(){T("자리 바꾸기");mv??={code:"",field:"BIN1",to:""};const 
  // 담으면 카메라를 끄고 앞 화면으로 돌아간다
  return[el("p","code",r[0],rotTag(r[0])),el("p","name",r[1]),mvForm(()=>{if(document.body.dataset.v==="scan")stop();result=null;mv=null;if(trail.at(-1)?.f===moveOf)trail.pop();back()})]}
 // 새 자리를 적는 칸. 자리 바꾸기 화면과 창이 같이 쓴다. sc는 창에만 있는 스캔 버튼이고, null이나 버튼을 받으면 BIN 하나만 바꾼다
-function mvForm(done,sc){const one=sc!==undefined,box=el("div",one?"":"card"),inp=el("input","new"),ft=el("div","ft"),b=el("button","end ok","담기"),del=el("button","del","대기에서 빼기"),note=el("p","sub"),segs=el("div");
+function mvForm(done,sc){const one=sc!==undefined,box=el("div",one?"":"card"),inp=el("input","new"),ft=el("div","ft"),b=el("button","end ok",WEB?"저장":"담기"),del=el("button","del","취소하기"),note=el("p","sub"),segs=el("div");
  inp.placeholder="새 자리 적기";inp.maxLength=20;inp.autocomplete="off";inp.setAttribute("autocapitalize","characters");inp.setAttribute("enterkeyhint","done");inp.setAttribute("aria-label","새 자리");
  const big=(t,c)=>el("b",!t?"no":(c||"")+(t.length>6?" l":""),t||"없음");
  const draw=()=>{const w=moves[mid(mv.code,mv.field)]||null,from=binNow(mv.code,mv.field),lock=w?.state==="doing",same=mv.to&&mv.to===from;
   if(!one)segs.replaceChildren(seg(["BIN1","BIN2",...(D.bin8?["BIN8"]:[])].map(f=>[f,f]),mv.field,f=>{mv.field=f;mv.to="";inp.value="";draw();if(document.body.dataset.v==="scan")$("hint").textContent=nextHint()}));
-  ft.replaceChildren(el("div","",el("small","","지금"),big(from,"old")),el("span","","→"),el("div","",el("small","",mv.to||!w?(mv.field==="BIN8"?"새로 적을 것":"새 자리"):"대기 중"),mv.to||w?big(mv.to||w.to):el("b","no","\u00a0")));
-  note.textContent=lock?"지금 SHOP-LINK에 넣는 중이라 고칠 수 없어요.":same?"지금 자리와 같아요.":mst==="off"?"목록을 저장하는 곳을 열지 못했어요. 인터넷을 확인하고 새로고침해 주세요.":w?.state==="fail"&&!mv.to?"못 넣었어요. "+(w.note||""):"";note.hidden=!note.textContent;
+  ft.replaceChildren(el("div","",el("small","","지금"),big(from,"old")),el("span","","→"),el("div","",el("small","",mv.to||!w?(mv.field==="BIN8"?"새로 적을 것":"새 자리"):sayOf(w)),mv.to||w?big(mv.to||w.to):el("b","no","\u00a0")));
+  note.textContent=lock?"지금 SHOP-LINK에 넣는 중이라 고칠 수 없어요.":same?"지금 자리와 같아요.":mst==="off"?"목록을 저장하는 곳을 열지 못했어요. 인터넷을 확인하고 새로고침해 주세요.":w?.state==="fail"&&!mv.to?"저장 못 했어요. "+(w.note||""):"";note.hidden=!note.textContent;
   const b8=mv.field==="BIN8",stop8=lock||mst==="off";if(!one)$("gt").textContent=b8?"상품 스캔":"새 자리 스캔";inp.hidden=b.hidden=pickMap.hidden=b8;out.hidden=!b8;outB.disabled=stop8||isOut(w?w.to:from);freeB.disabled=stop8||!from||w?.to===EMPTY;
   b.disabled=lock||same||!mv.to||mst==="off";inp.disabled=lock;del.hidden=!w||lock};
- const pickMap=el("details","",el("summary","","도면에서 고르기")),outB=el("button","end","OUT 담기"),freeB=el("button","end","비우기 담기"),out=el("div","outs",outB,freeB);
+ const pickMap=el("details","",el("summary","","도면에서 고르기")),outB=el("button","end",WEB?"OUT 저장":"OUT 담기"),freeB=el("button","end",WEB?"비우기":"비우기 담기"),out=el("div","outs",outB,freeB);
  outB.onclick=()=>{mv.to="OUT";b.onclick()};freeB.onclick=()=>{mv.to=EMPTY;b.onclick()};
  inp.value=mv.to;inp.oninput=()=>{mv.to=cleanBin(inp.value);draw()};inp.onkeydown=e=>{if(e.key==="Enter")inp.blur()};
  b.onclick=()=>{tell("");put(mv.code,mv.field,mv.to);done()};del.onclick=()=>{tell("");drop(mv);done()};
@@ -520,9 +525,9 @@ const TAB={menu(){redo=()=>paint(TAB.menu);
   const big=el("button","card scn",SCAN(),"바코드 스캔");big.onclick=()=>start();
   return[el("div","menu",...menus().map(([h,l])=>el("section","card",el("h2","",h),el("div","tiles",...l.map(([t,name,a,b,num])=>opens(el("button","",el("i","",ic(a,b)),el("span","",name),num?el("small","on",num):t?null:el("small","","준비중")),t))))),big,
    D?el("p","asof",`재고 ${at()} 기준`):null)]},
- find(){$("q").value="";const l=seen.map(c=>D&&BY[c]).filter(Boolean),w=D?waits().filter(m=>BY[m.code]):[];redo=()=>{const q=$("q").value;paint(TAB.find);$("q").value=q};
-  const row=m=>{const b=el("button","row",el("span","",el("strong","",m.code),el("small","",m.name),m.state==="fail"?el("small","err","못 넣음. "+(m.note||"")):null),el("em","to"+(m.to.length<6?"":" t"),el("small","",`${m.field} ${m.from||"없음"} →`),m.to));b.onclick=()=>go(()=>styleOf(m.code));return b};
-  return[...(w.length?[el("h2","","자리 대기 "+w.length),...w.map(row)]:[]),...(l.length?[el("h2","","최근 본 상품"),...l.map(r=>line(r))]:[])]},
+ find(){$("q").value="";const l=seen.map(c=>D&&BY[c]).filter(Boolean),w=D?waits().filter(m=>BY[m.code]&&(!WEB||stuck(m))):[];redo=()=>{const q=$("q").value;paint(TAB.find);$("q").value=q};
+  const row=m=>{const b=el("button","row",el("span","",el("strong","",m.code),el("small","",m.name),el("small",stuck(m)?"err":"",sayOf(m)+(m.note?". "+m.note:""))),el("em","to"+(m.to.length<6?"":" t"),el("small","",`${m.field} ${m.from||"없음"} →`),m.to));b.onclick=()=>go(()=>styleOf(m.code));return b};
+  return[...(w.length?[el("h2","",(WEB?"저장 안 된 자리 ":"자리 대기 ")+w.length),...w.map(row)]:[]),...(l.length?[el("h2","","최근 본 상품"),...l.map(r=>line(r))]:[])]},
  map(){const all=D.load,s=seg([["all","도면"],["kind","복종"],...(all.length?[["in",inHead()]]:[])],mview,k=>{mview=k;csel="";paint(TAB.map)});redo=()=>{const y=scrollY;paint(TAB.map);scrollTo(0,y)};if(mview==="kind")return[s,...kindMap()];if(mview!=="in"||!all.length)return[s,wares({pick:1}),...(csel?cellBody(csel,1):[])];
   const q={},more={};let off=[];for(const r of all){const cs=codesOf(r.b).filter(c=>CELL[c]);if(!cs.length){off.push(r);continue}q[cs[0]]=(q[cs[0]]||0)+r.q;cs.slice(1).forEach(c=>more[c]=1)}
   const l=Object.entries(q).sort((a,b)=>b[1]-a[1]),mx=l[0]?.[1]||1,n=m=>l.reduce((t,[c,v])=>t+(CELL[c].m===m?v:0),0).toLocaleString();
