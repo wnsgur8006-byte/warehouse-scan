@@ -206,6 +206,8 @@ button.wait{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12
 .rv{display:block;width:100%;margin:0 0 10px;padding:14px 16px;border-radius:20px;background:#fff;text-align:left}.rv:active{background:#fafafa}.rvh{display:flex;gap:12px;align-items:center}.rvh>span{flex:1;min-width:0}.rvh strong{display:block;font-size:17px;font-weight:600}.rvh small{display:block;font-size:14px;color:var(--soft);line-height:1.35}.rvh em{flex:none;font-style:normal;font-size:19px;font-weight:600;text-align:right}.rvh em small{font-size:15px;font-weight:500;color:var(--ink)}.rvh em .no{color:var(--red)}
 .rvc{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.rvc p{display:flex;gap:10px;margin:0;padding:4px 0;font-size:15px}.rvc p>span{flex:0 0 34%;color:#444}.rvc i{flex:1;font-style:normal;display:flex;flex-wrap:wrap;gap:0 14px;color:var(--soft)}.rvc b{font-weight:600;color:var(--ink)}
 .rvh .tag{background:var(--tile);color:var(--soft)}
+.dys{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;scrollbar-width:none}.dys button{flex:none;min-height:38px;padding:0 13px;border-radius:12px;background:var(--card,#fff);font-size:14px;color:var(--soft)}.dys button[aria-pressed=true]{color:var(--red);font-weight:600}
+.fxr em{font-style:normal;font-size:13.5px;color:var(--soft);margin-top:2px;display:block;text-align:left;max-width:none}.fxr em.no{color:var(--red)}.fxq{margin:0 0 12px;color:var(--soft);line-height:1.6}.fxi{width:100%;min-height:50px;padding:0 14px;border:1px solid #d4d5d9;border-radius:14px;font:inherit;font-size:16px;background:#fff;margin:0 0 6px}.fxe{color:var(--red);font-size:14px;margin:0 0 6px}
 .fxr strong{font-variant-numeric:tabular-nums;letter-spacing:.01em}.fxr.now strong{color:var(--red)}
 </style></head><body data-v="home" data-tab="find">
 <div id="hello" aria-hidden="true"></div>
@@ -238,10 +240,15 @@ const binAt=()=>{AT={};AT2={};for(const r of D.styles)for(const c of codesOf(r[2
 // 컬러 코드 순서: 영어가 든 것 먼저(AA, AC), 그다음 낮은 숫자부터(10, 19, 39)
 const ccmp=(a,b)=>{const f=t=>(/^\((\w+)\)/.exec(t)?.[1]||t).toUpperCase(),x=f(a),y=f(b),n=/^\d+$/;return n.test(x)-n.test(y)||(x<y?-1:x>y?1:0)};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+// 날마다 받은 입고(전표생성일 다음 날 들어온다). 새 날짜가 앞
+let rcvA=WEB&&API?store.get("rcv"):null,iday="";const nextDay=d=>new Date(Date.parse(d+"T00:00:00Z")+864e5).toISOString().slice(0,10);
+const rdays=()=>{const l=(rcvA||[]).map(([d,rows])=>({date:nextDay(d),rows}));if(D?.rcv?.rows?.length&&!l.some(x=>x.date===D.rcv.date))l.push(D.rcv);return l.sort((a,b)=>a.date<b.date?1:-1)};
 let SKU=null;const fill=j=>{BY={};IN={};
  for(const r of j.more||[])BY[r[0]]=r; // 재고 0이라 평소에는 안 보이는 상품
  for(const r of j.styles)BY[r[0]]=r;
  D=j;D.rot??=[];D.bin2??={}; // bin2, bin8: {스타일: 값}. 있는 것만
+ // 입고리스트를 새로 받았으면 도면의 입고도 그날 것으로
+ const nd=rdays()[0];if(nd&&nd.date>(D.ipgo?.date||""))D.ipgo={date:nd.date,rows:nd.rows.flatMap(x=>x[4].map(([c,z])=>[x[1],x[2],c,z.reduce((t,k)=>t+k[1],0),""]))};
  binAt();
  // 입고를 스타일마다 모으고 랙 순서로 늘어놓는다. 자리는 늘 지금 자료의 BIN1을 쓴다
  for(const[s,n,c,q,b]of D.ipgo?.rows||[]){const r=IN[s]??={s,n,b:BY[s]?BY[s][2]:b,q:0,c:[]};r.q+=q;r.c.push([c,q])}
@@ -258,7 +265,8 @@ if(old?.data)load();
 const data=old?.data?Promise.resolve():fresh.then(j=>{base=j;load()});
 if(old?.data)fresh.then(j=>{base=j;load();applyDone();idle()},()=>tell("새 자료를 받지 못해 전에 받은 것을 보여 드려요. 재고 시각을 확인해 주세요."));
 const pullAuto=()=>call("auto:"+(auto?.at||""),40000).then(j=>{if(!Array.isArray(j.rows))return;auto=j;store.set("auto",j);data.then(()=>{load();applyDone();idle()},()=>{})},()=>{});
-if(WEB&&API){pullAuto();setInterval(()=>{if(!document.hidden)pullAuto()},18e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullAuto()})}
+let rat=0;const pullRcv=()=>{if(!WEB||!API||Date.now()-rat<18e4)return;rat=Date.now();call("rcv",40000).then(j=>{if(!Array.isArray(j.days)||!j.days.length)return;rcvA=j.days;store.set("rcv",rcvA);data.then(()=>{load();if(tab==="rcv"&&!trail.length)redo();else idle()},()=>{})},()=>{rat=0})};
+if(WEB&&API){pullAuto();setTimeout(pullRcv,1500);setInterval(()=>{if(!document.hidden)pullAuto()},18e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullAuto()})}
 data.catch(e=>tell(WEB&&!API?"받은 링크로 열어 주세요. 주소 뒤쪽이 빠져 있어요.":"위치 자료를 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요."));
 
 
@@ -542,13 +550,14 @@ const TAB={menu(){redo=()=>paint(TAB.menu);
   return[s,el("p","big gap",`${all.length}개 스타일, ${sum(all).toLocaleString()}장`),tops,off.length?o:"",
    wares({pick:1,label:c=>q[c]?String(q[c]):c.slice(c[0]==="3"?1:2).replace("창후방","후방"),cls:c=>q[c]?q[c]>mx*.5?"h3":q[c]>mx*.2?"h2":"h1":more[c]?"h1":"",name:c=>q[c]?`${c}, ${q[c]}장`:c},[`1창고 ${n(1)}장`,`2창고 ${n(2)}장`]),...(csel?q[csel]||more[csel]?inOf(csel):cellBody(csel,1):[])]},
 // 입고리스트. rcv: {date, rows:[[유형, 스타일, 이름, 복종, [[컬러, [[사이즈, 장수]…]]…]]…]}. 자리는 지금 BIN1을 보인다
- rcv(){const I=D.rcv,all=I?.rows||[];if(!all.length)return[el("p","big gap","입고리스트가 아직 없어요")];redo=()=>{const y=scrollY;paint(TAB.rcv);scrollTo(0,y)};
+ rcv(){pullRcv();const days=rdays().slice(0,6),I=days.find(x=>x.date===iday)||days[0],all=I?.rows||[];if(!all.length)return[el("p","big gap","입고리스트가 아직 없어요")];redo=()=>{const y=scrollY;paint(TAB.rcv);scrollTo(0,y)};
   const q=r=>r[4].reduce((t,c)=>t+c[1].reduce((a,z)=>a+z[1],0),0),tot=l=>l.reduce((t,r)=>t+q(r),0),b1=r=>{const m=pend(r[1],"BIN1");return m?real(m.to):BY[r[1]]?.[2]||""},K=["초도","컬러추가","필업"],of=k=>all.filter(r=>r[0]===k);
   const no=all.filter(r=>!b1(r)),d=new Date(I.date+"T00:00:00"),pickd=nobin?no:of(ikind),ord="CMGWUAK",l=[...pickd].sort((a,b)=>(nobin?K.indexOf(a[0])-K.indexOf(b[0]):0)||ord.indexOf(a[3])-ord.indexOf(b[3])||(a[1]<b[1]?-1:1));
   const nb=el("button","chip",`자리 없음 ${no.length}`);nb.setAttribute("aria-pressed",nobin);nb.onclick=()=>{nobin=!nobin;paint(TAB.rcv)};
   const zn=(s,z)=>SKU?.s[s]?.[1].find(x=>x[0]===z)?.[1]||z.replace(/^0+/,""),row=r=>{const b=b1(r),e=el("button","rv",el("div","rvh",thumb(r[1]),el("span","",el("strong","",r[1],nobin?el("b","tag w",r[0]):null),el("small","",r[2])),el("em","",q(r)+"장",el("small",b?"":"no",b||"자리 없음"))),
     el("div","rvc",...r[4].map(([c,z])=>el("p","",el("span","",c),el("i","",...z.map(([k,n])=>el("span","",zn(r[1],k)+" ",el("b","",n))))))));e.onclick=()=>go(()=>styleOf(r[1]));return e};
   return[el("section","card rvt",el("div","",el("p","big",`${md(I.date)}(${"일월화수목금토"[d.getDay()]}) 입고`),el("p","sub",`${new Set(all.map(r=>r[1])).size}개 스타일, ${tot(all).toLocaleString()}장`)),no.length?nb:null),
+   days.length>1?el("div","dys",...days.map(x=>{const b=el("button","",md(x.date)+" "+"일월화수목금토"[new Date(x.date+"T00:00:00").getDay()]);b.setAttribute("aria-pressed",x===I);b.onclick=()=>{iday=x.date;nobin=false;paint(TAB.rcv)};return b})):null,
    seg(K.map(k=>[k,`${k} ${of(k).length}`]),nobin?"":ikind,k=>{ikind=k;nobin=false;paint(TAB.rcv)}),el("p","rvs",`${l.length}개 스타일, ${tot(l).toLocaleString()}장`),...l.map(row)]},
  fix(){return fixOf()},
  rot(){const all=D.rot.filter(r=>kindOf(r)===rkind),ks=seg([["회전","회전"],["반품","반품"]],rkind,k=>{rkind=k;rid="";rtab=0;paint(TAB.rot)}),rd=all.find(r=>r.title===rid)||all.find(r=>r.due>=today())||all[0];if(!rd)return[ks,el("p","big gap",`보낼 ${rkind}이 없어요`)];
@@ -601,12 +610,28 @@ const WAY=/^(\d{13}|H\d{7,13})$/,isWay=t=>WAY.test(t),FIX=1;let fx=null;
 const tc=document.createElement("canvas"),tx=tc.getContext("2d",{willReadFrequently:true}),tilt=a=>{const w=tc.width=cv.width,h=tc.height=cv.height;tx.fillStyle="#fff";tx.fillRect(0,0,w,h);tx.translate(w/2,h/2);tx.rotate(a*Math.PI/180);tx.drawImage(cv,-w/2,-h/2);return tx.getImageData(0,0,w,h)};
 const fixPut=()=>{store.set("fix",fix);redo()};
 const fixAdd=(n,l)=>{const q=l.find(t=>/^\d{1,3}$/.test(t)),s=l.find(t=>/^A[A-Z0-9]{3}$/.test(t)&&t!=="ABAG"),old=fix.find(x=>x.n===n),x=old||{n,at:now2()};if(q)x.q=+q;if(s)x.s=s;if(!old)fix=[x,...fix];return!old};
-function fixOf(){redo=()=>{const y=scrollY;paint(fixOf);scrollTo(0,y)};const on=document.body.dataset.v==="scan",sm=fix.reduce((t,x)=>t+(x.q||0),0),un=fix.filter(x=>!x.q).length;
- const cp=el("button","","송장 복사"),cl=el("button","","전체 비우기");cp.disabled=cl.disabled=!fix.length;
- cp.onclick=()=>navigator.clipboard.writeText(`회전 확정 ${fix.length}개\n`+[...fix].reverse().map(x=>[x.n,x.s,x.q&&x.q+"장"].filter(Boolean).join(" ")).join("\n")).then(()=>{cp.textContent="복사했어요"},()=>tell("복사하지 못했어요. 다시 눌러 주세요."));
+// 매장 컴퓨터가 보내는 미확정 박스와 확정 결과: {box:{at,on,rows:[[송장,매장,장수,등록일]]},pw:"off"|"free"|"on",fix:[{n,q,state,doneAt,note}]}
+let fxs=null,fat=0;const eqn=(a,b)=>a.toUpperCase()===b.toUpperCase(),boxOf=n=>{const l=(fxs?.box?.rows||[]).filter(r=>eqn(r[0],n));return l.length===1?l[0]:null},stOf=n=>[...fxs?.fix||[]].reverse().find(r=>eqn(r.n,n)),
+ busyFix=x=>["wait","doing"].includes(stOf(x.n)?.state),doneFix=x=>stOf(x.n)?.state==="done",qOf=x=>boxOf(x.n)?.[2]||x.q||0,okFix=x=>{const b=boxOf(x.n);return!!b&&!busyFix(x)&&!doneFix(x)&&b[2]>0&&(!x.q||x.q===b[2])},
+ fixOn=()=>!!fxs?.box?.on&&fxs.pw!=="off";
+const setFix=j=>{if(j&&"box"in j){fxs=j;if(tab==="fix"&&!trail.length&&(document.body.dataset.v!=="scan"||fx))redo()}},pullFix=ms=>{if(!WEB||!API||Date.now()-fat<ms)return;fat=Date.now();call("fix",30000).then(setFix,()=>{})};
+if(WEB&&API)setInterval(()=>{if(!document.hidden&&tab==="fix")pullFix(fix.some(busyFix)?7000:6e4)},4000);
+const noteFix=x=>{const t=stOf(x.n),b=boxOf(x.n);if(busyFix(x))return["","확정 중"];if(doneFix(x))return["","확정됨"+(t.note?", "+t.note:"")];if(!fxs?.box)return null;
+ if(t?.state==="fail")return["no",t.note];if(!b)return["no","미확정 목록에 없어요"];if(x.q&&x.q!==b[2])return["no",`전표는 ${x.q}장, SHOP-LINK는 ${b[2]}장이에요`];return null};
+function askFix(){const l=fix.filter(okFix),by={};for(const x of l){const b=boxOf(x.n),o=by[b[1]]??=[0,0];o[0]++;o[1]+=b[2]}
+ const no=el("button","end","취소"),ok=el("button","end dk","확정하기"),er=el("p","fxe",""),i=el("input","fxi"),need=fxs.pw==="on"&&!store.get("fpw");er.hidden=true;i.type="password";i.inputMode="numeric";i.placeholder="비밀번호";i.setAttribute("aria-label","비밀번호");i.autocomplete="off";i.hidden=!need;
+ const q=el("p","fxq");for(const k in by)q.append(`${k} ${by[k][0]}개, ${by[k][1].toLocaleString()}장`,el("br"));q.append("확정하면 되돌릴 수 없어요");
+ const d=popup(`${l.length}개, ${l.reduce((t,x)=>t+boxOf(x.n)[2],0).toLocaleString()}장을 확정할까요?`,[q,i,er,el("div","outs",no,ok)]),bad=t=>{er.textContent=t;er.hidden=false;ok.disabled=false;ok.textContent="확정하기"};no.onclick=()=>d.close();
+ ok.onclick=()=>{const pw=i.hidden?store.get("fpw")||"":i.value.trim();if(!i.hidden&&!pw)return i.focus();ok.disabled=true;ok.textContent="보내는 중";
+  call({op:"fix",pw,who,list:l.map(x=>[boxOf(x.n)[0],boxOf(x.n)[2]])},30000).then(j=>{if(!i.hidden)store.set("fpw",pw);d.close();fat=Date.now();setFix(j)},e=>{if(e.message==="PIN"){store.set("fpw","");i.hidden=false;i.value="";bad("비밀번호가 달라요")}else bad(e.message==="WAIT"?"여러 번 틀려서 10분 뒤에 다시 할 수 있어요":e.message==="OFF"?"지금은 확정이 꺼져 있어요":"보내지 못했어요. 다시 눌러 주세요")})}}
+function fixOf(){pullFix(6e4);redo=()=>{const y=scrollY;paint(fixOf);scrollTo(0,y)};const on=document.body.dataset.v==="scan",sm=fix.reduce((t,x)=>t+qOf(x),0),un=fix.filter(x=>!qOf(x)).length,dn=fix.filter(doneFix).length,can=fix.filter(okFix).length;
+ const cp=el("button","","송장 복사"),cl=el("button","","전체 비우기"),go=fixOn()?el("button","",can?`${can}개 확정하기`:"확정하기"):null;cp.disabled=cl.disabled=!fix.length;if(go){go.disabled=!can;go.onclick=askFix}
+ cp.onclick=()=>navigator.clipboard.writeText(`회전 확정 ${fix.length}개\n`+[...fix].reverse().map(x=>[x.n,boxOf(x.n)?.[1]||x.s,qOf(x)&&qOf(x)+"장"].filter(Boolean).join(" ")).join("\n")).then(()=>{cp.textContent="복사했어요"},()=>tell("복사하지 못했어요. 다시 눌러 주세요."));
  cl.onclick=()=>{const no=el("button","end","취소"),ok=el("button","end dk","전체 비우기"),d=popup(`${fix.length}개를 모두 비울까요?`,[el("div","outs",no,ok)]);no.onclick=()=>d.close();ok.onclick=()=>{d.close();fix=[];fixPut()}};
- return[el("div","ctop",el("div","",el("p","bin m",`전표 ${fix.length}개`),el("p","sub",!fix.length?"송장 바코드를 하나씩 스캔해 주세요":`상품 ${sm.toLocaleString()}장`+(un?`, 장수 모름 ${un}개`:"")))),on?"":el("div","acts",cl,cp),
-  ...fix.map((x,i)=>{const b=el("button","put1","빼기");b.onclick=()=>{fix=fix.filter(y=>y!==x);if(fx)fx.last="";fixPut()};return el("div","row fxr"+(on&&fx?.last===x.n?" now":""),el("span","",el("strong","",x.n),el("small","",[x.s,x.q?x.q+"장":""].filter(Boolean).join(", "))),b)})]}
+ const old=fxs?.box&&fixOn()&&ago(fxs.box)>=20;
+ return[el("div","ctop",el("div","",el("p","bin m",`전표 ${fix.length}개`),el("p","sub",!fix.length?"송장 바코드를 하나씩 스캔해 주세요":`상품 ${sm.toLocaleString()}장`+(un?`, 장수 모름 ${un}개`:"")+(dn?`, 확정됨 ${dn}개`:"")))),on?"":el("div","acts"+(go?" three":""),cl,cp,go),
+  old&&!on?el("p","fxe",`미확정 목록이 ${fxs.box.at.slice(5)} 것이에요. 매장 컴퓨터를 확인해 주세요`):"",
+  ...fix.map(x=>{const b=el("button","put1","빼기"),n=noteFix(x);b.hidden=busyFix(x);b.onclick=()=>{fix=fix.filter(y=>y!==x);if(fx)fx.last="";fixPut()};return el("div","row fxr"+(on&&fx?.last===x.n?" now":""),el("span","",el("strong","",x.n),el("small","",[boxOf(x.n)?.[1]||x.s,qOf(x)?qOf(x)+"장":""].filter(Boolean).join(", ")),n?el("em",n[0],n[1]):null),b)})]}
 /* 카메라. 상품이 읽히면 끄고 결과만 보인다. 자리 바꾸기에서는 새 자리까지 읽고 끈다 */
 let stream=null,run=0,result=null;const cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
 const tell=t=>{$("no").textContent=t;$("no").hidden=!t},wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -646,7 +671,7 @@ async function look(me,v){let last="",now="",t0=Date.now(),n=0,frames=0,spots=0,
       if(!w.length){const j=await read(tilt([12,-12,20,-20][n%4]));if(me!==run)return;w=j.filter(isWay)}}
      // 같은 송장이 두 번 읽혀야 믿는다. 확정에 쓰는 번호라 잘못 읽으면 안 된다
      for(const x of w){fx.cnt[x]=(fx.cnt[x]||0)+1;if(fx.cnt[x]<2)continue;const had=fix.find(y=>y.n===x)?.q,neu=fixAdd(x,w.length===1?l:[]),again=!neu&&fx.last!==x;
-      if(neu||again){fx.last=x;fx.msg=neu?`${fix.length}개째, ${x}`:"이미 모은 전표예요";$("box").className="ok";setTimeout(()=>{$("box").className=""},260)}
+      if(neu||again){fx.last=x;fx.msg=neu?`${fix.length}개째, ${boxOf(x)?boxOf(x)[1]+" "+boxOf(x)[2]+"장":x}`:"이미 모은 전표예요";$("box").className="ok";setTimeout(()=>{$("box").className=""},260)}
       if(neu||again||had!==fix.find(y=>y.n===x).q){t0=Date.now();fixPut();$("hint").textContent=nextHint()}}
      err="";why();await wait(w.length?90:30);if(Date.now()-t0>12e4)return shut("한동안 스캔하지 않아서 카메라를 껐어요.");continue}
     t=best(l)||"";
