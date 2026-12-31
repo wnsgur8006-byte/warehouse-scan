@@ -37,7 +37,7 @@ header{position:sticky;top:0;z-index:2;background:var(--red);color:#fff;padding-
 #hint{position:absolute;left:0;right:0;bottom:0;padding:7px 16px 8px;background:#000000b3;text-align:center;font-size:15px;font-weight:500}
 .tool{position:absolute;top:calc(var(--top) + 6px);min-width:48px;height:40px;display:flex;align-items:center;justify-content:center;gap:4px;background:#000000b3;font-size:16px;font-weight:600}#x{left:12px;padding:0 14px 0 8px}
 /* 플래시: 동그란 버튼. 손가락으로 끌어 옮기고, 옮긴 자리를 기억한다 */
-#lamp{position:fixed;z-index:5;right:20px;bottom:calc(36px + var(--bot));width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#2b2b2be6;color:#fff;border:1.500px solid #ffffff8c;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#lamp[aria-pressed=true]{color:#000;background:#fff;border-color:#000}
+#lamp{position:fixed;z-index:5;right:20px;bottom:calc(108px + var(--bot));width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#2b2b2be6;color:#fff;border:1.500px solid #ffffff8c;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#lamp[aria-pressed=true]{color:#000;background:#fff;border-color:#000}
 /* 상품만 찾을 때는 카메라를 크게. 네모의 크기는 그대로다 */
 [data-v=scan][data-look]{background:#000}[data-look] #scan{height:calc(var(--top) + min(66dvh,160vw))}[data-look] #box{inset:0 24px;top:var(--top);height:calc(clamp(230px,40dvh,340px) - 100px)}[data-look] .msg.t{color:#b9b9b9}
 
@@ -61,7 +61,7 @@ main{padding:22px 0 calc(104px + var(--bot))}
 #foot{position:fixed;inset:auto 0 0;z-index:4;background:var(--bg);padding:8px 20px calc(10px + var(--bot)) 12px;box-shadow:0 -1px var(--line)}
 .ftb{display:grid;grid-template-columns:52px 52px 1fr;gap:4px;max-width:520px;margin:auto}.ftb>button:not(#go){display:grid;place-content:center;justify-items:center;gap:1px;height:56px;font-size:12px;font-weight:500;color:#444}
 #go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:56px;margin-left:4px;width:calc(100% - 4px);background:var(--ink);color:#fff;font-size:18px;font-weight:700}#go:active{background:#333}
-[data-v=scan] header,[data-v=scan] #foot{display:none}[data-v=scan] main{padding-bottom:calc(24px + var(--bot))}
+[data-v=scan] header{display:none}[data-v=scan] #go{visibility:hidden}
 [data-v=home][data-tab=find] #form{display:flex}[data-v=home][data-tab=menu] #foot{display:none}
 
 /* 컬러별, 사이즈별 재고 */
@@ -185,7 +185,7 @@ h2{font-size:16px}#out>h2{margin:4px 4px 10px}#out>:is(.big,.sub,.ksum){margin-i
 /* 적는 칸, 창 */
 .new,.pick,.end,.mvb,.st>*,.del{border-radius:14px}.new{border-color:#d4d5d9}.end{border:0;background:var(--tile);font-weight:600}.end.dk{background:var(--red)}.end.ok{font-weight:600}.end:disabled{background:#f8f8f9;color:#b3b5ba}.del{border:0;background:var(--tile)}.pick{background:#fff;border:0;margin:0 0 10px}.mvb{border:0;background:#fff;font-weight:600}.st>*{border-color:#d4d5d9}.job{margin:0 0 10px;border:0;padding:18px 16px}.job+.job{margin-top:0}.jh h2{font-weight:600}#no{background:#fff;border-radius:14px;margin:0 0 10px}.two>*{border:0;border-radius:14px;background:#fff}
 #dl{border-radius:22px;padding:10px 18px 18px}.dlh b{font-weight:600}
-#dl.up{width:100%;max-width:560px;margin:auto auto 0;max-height:calc(100dvh - var(--top) - 40px);padding:26px 22px calc(26px + var(--bot));border-radius:26px 26px 0 0}#dl.up[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}#dl.up::before{content:"";position:absolute;left:50%;top:10px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#d8d9dd}#dl.up .dlh b{font-size:25px;letter-spacing:-.03em}
+#dl.up{width:100%;max-width:560px;margin:auto auto 0;max-height:calc(100dvh - var(--top) - 40px);padding:26px 22px calc(26px + var(--bot));border-radius:26px 26px 0 0}#dl.up[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}#dl.up{padding-bottom:0}#dl.up .ftb{position:sticky;bottom:0;margin:18px -6px 0;padding:10px 0 calc(16px + var(--bot));background:var(--bg)}#dl.up .ftb button{width:72px;height:58px}#dl.up::before{content:"";position:absolute;left:50%;top:10px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#d8d9dd}#dl.up .dlh b{font-size:25px;letter-spacing:-.03em}
 .big2{margin:0;padding:0;text-align:left}.big2 span{padding:0;font-size:17px;color:#555;margin:-4px 0 0}.big2 small{text-align:center;color:var(--soft)}.zs{display:flex;gap:8px;margin-top:16px;overflow-x:auto;scrollbar-width:none}.zs::-webkit-scrollbar{display:none}.zs+.zs{margin-top:8px}.zs.color{margin-inline:-22px;padding-inline:22px}.zs button{flex:1 0 auto;min-width:48px;height:48px;padding:0 13px;border-radius:14px;background:var(--tile);font-size:16px;white-space:nowrap}.zs.color button{font-size:15px}.zs .z{color:#b3b5ba}.zs [aria-pressed=true]{background:var(--red);color:#fff}
 @media(min-width:900px){.ware .maps{padding-top:10px}}
 .hd .code .tag{display:table;margin:6px 0 0;letter-spacing:0}.job .st button:last-child{background:var(--ink)}
@@ -219,8 +219,7 @@ button.wait{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12
 .fxr strong{font-variant-numeric:tabular-nums;letter-spacing:.01em}.fxr.now strong{color:var(--red)}
 </style></head><body data-v="home" data-tab="find">
 <div id="hello" aria-hidden="true"></div>
-<div id="scan" hidden><video id="cam" playsinline muted></video><div id="box"></div><div id="zm"></div><p id="hint" role="status"></p>
- <button class="tool" id="x"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>닫기</button></div>
+<div id="scan" hidden><video id="cam" playsinline muted></video><div id="box"></div><div id="zm"></div><p id="hint" role="status"></p></div>
 <button id="lamp" aria-label="플래시" aria-pressed="false" hidden><svg class="i" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L6 13.500h5L10 21l8-11h-5.500z"/></svg></button>
 <header><div id="bar"><button id="mn" aria-label="메뉴"><svg class="i" width="26" height="26" viewBox="0 0 24 24"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg></button><span id="lg"></span><h1 id="ti"></h1><button id="sch" aria-label="상품 찾기"><svg class="i" width="24" height="24" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg></button></div>
  <form id="form"><input id="q" aria-label="스타일코드, 상품 이름, 자리" placeholder="스타일코드, 상품 이름, 자리" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button aria-label="찾기"><svg class="i" width="24" height="24" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg></button></form></header>
@@ -439,7 +438,7 @@ const mvLine=code=>{const box=el("div"),draw=()=>{box.replaceChildren(...waits()
 // 화면 위에 뜨는 창. 바깥이나 X를 누르면 닫힌다
 const popup=(title,kids,end,cls="")=>{const d=$("dl"),x=el("button");x.innerHTML='<svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.setAttribute("aria-label","닫기");x.onclick=()=>d.close();
  d.onclose=()=>{d.replaceChildren();end?.()};d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)d.close()}};
- d.className=cls;d.setAttribute("aria-label",title);d.replaceChildren(el("div","dlh",el("b","",title),x),...kids);d.showModal();d.focus();d.scrollTop=0;return d};
+ d.className=cls;d.setAttribute("aria-label",title);const up=cls==="up"?el("div","ftb",...["back","home"].map(k=>{const b=$(k).cloneNode(true);b.removeAttribute("id");b.onclick=()=>{d.close();if(k==="home")home("menu")};return b})):null;d.replaceChildren(...[el("div","dlh",el("b","",title),up?null:x),...kids,up].filter(Boolean));d.showModal();d.focus();d.scrollTop=0;return d};
 // 아래로 밀면 닫히는 창, 왼쪽으로 밀면 닫히는 메뉴
 const swipe=(d,ok)=>{let a=null;d.addEventListener("touchstart",e=>{a=e.touches.length===1&&d.scrollTop<=0&&!e.target.closest?.(".zs")?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});d.addEventListener("touchend",e=>{if(!a)return;const t=e.changedTouches[0];if(ok(t.clientX-a[0],t.clientY-a[1]))d.close();a=null})};
 swipe($("dl"),(x,y)=>$("dl").className==="up"&&y>70&&y>Math.abs(x));swipe($("side"),(x,y)=>x<-50&&-x>Math.abs(y));
@@ -594,7 +593,7 @@ const go=f=>{if(document.body.dataset.v==="scan"){stop();if(result&&trail.at(-1)
 function back(){ed=null;const t=trail.at(-1);view(t?"page":"home");document.body.dataset.tab=tab;mark();
  t?paint(t.f):D||tab==="find"||tab==="menu"?paint(TAB[tab]):show(el("p","msg t","자료를 불러오는 중이에요."));scrollTo(0,t?t.y:rootY)}
 function home(t=tab){tab=t;csel="";trail=[];rootY=0;$("q").value="";tell("");$("alt").hidden=true;back()}
-const prev=()=>{tell("");if(trail.length){trail.pop();back()}else home("menu")};$("back").onclick=prev;$("home").onclick=()=>home("menu");$("sch").onclick=()=>{home("find");$("q").focus()};
+const prev=()=>{tell("");if(trail.length){trail.pop();back()}else home("menu")};$("back").onclick=()=>stream?shut():prev();$("home").onclick=()=>{if(stream){stop();result=null}home("menu")};$("sch").onclick=()=>{home("find");$("q").focus()};
 // 새 주소에서는 휴대폰의 뒤로 가기(화면 밀기)도 어플 안에서 한 칸 뒤로 간다. 고르는 화면에서만 밖으로 나간다
 function mark(){if(WEB&&(tab!=="menu"||trail.length||stream)&&!history.state?.in)history.pushState({in:1},"")}
 if(WEB)addEventListener("popstate",()=>{if($("side").open)$("side").close();else if($("dl").open)$("dl").close();else if(stream)shut();else if(tab!=="menu"||trail.length)prev();mark()});
@@ -616,7 +615,7 @@ const best=l=>l.find(t=>kind(t)?.style)||l.find(t=>kind(t)?.cell)||l[0];
 const isTag=t=>/^SP[A-Z0-9]{15}$/.test(t);
 
 /* 플래시 버튼 옮기기. 자리는 화면 크기의 비율로 이 휴대폰에 남긴다 */
-let lampMoved=false;{const b=$("lamp"),R=64,put=(x,y)=>{b.style.left=Math.max(8,Math.min(innerWidth-R-8,x))+"px";b.style.top=Math.max(8,Math.min(innerHeight-R-8,y))+"px";b.style.right=b.style.bottom="auto"},back0=()=>{const p=store.get("lamp");if(p)put(p[0]*(innerWidth-R),p[1]*(innerHeight-R))};let d=null;
+let lampMoved=false;{const b=$("lamp"),R=64,put=(x,y)=>{b.style.left=Math.max(8,Math.min(innerWidth-R-8,x))+"px";b.style.top=Math.max(8,Math.min(innerHeight-R-8-$("foot").offsetHeight,y))+"px";b.style.right=b.style.bottom="auto"},back0=()=>{const p=store.get("lamp");if(p)put(p[0]*(innerWidth-R),p[1]*(innerHeight-R))};let d=null;
  b.onpointerdown=e=>{const r=b.getBoundingClientRect();d={x:e.clientX,y:e.clientY,l:r.left,t:r.top};lampMoved=false;try{b.setPointerCapture(e.pointerId)}catch{}};
  b.onpointermove=e=>{if(!d)return;const x=e.clientX-d.x,y=e.clientY-d.y;if(!lampMoved&&Math.hypot(x,y)<10)return;lampMoved=true;put(d.l+x,d.t+y)};
  b.onpointerup=()=>{if(d&&lampMoved){const r=b.getBoundingClientRect();store.set("lamp",[r.left/(innerWidth-R),r.top/(innerHeight-R)])}d=null};b.onpointercancel=()=>{d=null};b.onkeydown=()=>{lampMoved=false};
@@ -743,7 +742,7 @@ async function look(me,v){let last="",now="",t0=Date.now(),n=0,frames=0,spots=0,
   if(Date.now()-t0>12e4)return shut("한동안 스캔하지 않아서 카메라를 껐어요.");
   why();await wait(now&&t===now?160:frames?30:120)}}
 $("go").onclick=()=>start(tab==="fix"&&!trail.length?FIX:0);// 닫으면 카메라를 끈다. 찾은 상품이 있으면 그 화면은 남긴다
-$("x").onclick=()=>shut();
+
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&stream)shut("")});
 
 /* 카메라가 안 열릴 때 */
