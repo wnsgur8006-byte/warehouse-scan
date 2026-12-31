@@ -209,6 +209,10 @@ button.wait{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12
 .rvl{padding:2px 16px}.rvl .rv{margin:0;padding:11px 0;border-radius:0;border-bottom:1px solid var(--line)}.rvl .rv:last-child{border-bottom:0}.rvl .th{width:44px;height:56px}.rvh em b{font-weight:600}.rvh em b.no{color:var(--red)}.rvh .ex{color:var(--ink)}.rvl .rvc{margin-top:9px;border:0;padding:5px 12px;border-radius:12px;background:#f6f7f8}.rvl .rvc p{font-size:14.5px;padding:3px 0;line-height:1.35}.rvl .rvc p>span{flex-basis:41%}
 /* 판매필업 */
 .rvt .sub.no{color:var(--red)}
+.fnd input{border:0;background:none;outline:0;color:var(--ink);font:inherit;font-size:16px}form.fnd{margin:0 0 12px}.rvs.lb{margin-top:22px}.rvc.bxl p>span:first-child{flex:none;white-space:nowrap;min-width:41%;font-variant-numeric:tabular-nums;letter-spacing:.01em}.bxl .no,strong.no{color:var(--red)}.num{font-variant-numeric:tabular-nums;font-weight:500}
+.erb .rvh{width:100%;text-align:left;padding:4px 0 14px}.dys.wr{flex-wrap:wrap;overflow:visible;margin-bottom:12px}#dl .dys button{background:var(--tile)}#dl .dys button[aria-pressed=true]{background:var(--red);color:#fff}.dys .nil{opacity:.55}.dys .nil[aria-pressed=true]{opacity:1}
+.ern{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;margin:18px 0 14px;text-align:center}.ern small{display:block;margin-bottom:6px;font-size:14px;color:var(--soft)}.ern b{display:block;font-size:24px;font-weight:500;line-height:48px}.ern b.no{color:var(--red)}.stp>span{display:flex;align-items:center;border-radius:14px;background:var(--tile)}.stp button{width:46px;height:48px;font-size:23px;color:var(--ink)}.stp input{width:54px;height:48px;border:0;background:none;text-align:center;font:inherit;font-size:24px;font-weight:600;color:var(--ink);outline:0;padding:0}
+.erb .rvc{margin:0;border:0;padding:6px 14px;border-radius:14px;background:#f6f7f8}.erb .rvc p{padding:5px 0;font-size:15px}.rv.pk{display:block;width:100%;margin:0;padding:10px 0;border-radius:0;border-bottom:1px solid var(--line);text-align:left}.rv.pk:last-child{border:0}.rv.pk .th{width:44px;height:56px}
 .fhd{padding:14px 16px}.ftm{display:flex;gap:10px;align-items:center}.ftm{justify-content:space-between}.fdy{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--tile)}.fdy button{min-height:38px;padding:0 13px;border-radius:10px;color:var(--soft);font-size:15px}.fdy button[aria-pressed=true]{background:#fff;color:var(--red);font-weight:600}.fhs{display:flex;align-items:center;gap:6px;color:var(--soft)}.tsel{appearance:none;-webkit-appearance:none;border:0;border-radius:12px;background:var(--tile);min-height:44px;padding:0 12px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);text-align:center}.fsm{margin-top:12px}.fsm .big{margin:0}.fsm .sub{margin:2px 0 0}.fsm .sub.no{color:var(--red)}
 .ftp .th{display:block}.rvl .fr{display:flex;align-items:center;gap:12px}.rvl .fr:active{background:none}.rvl .fr.on{background:var(--tint);margin:0 -16px;padding-inline:16px;width:calc(100% + 32px)}.ftp{flex:none}.fmn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}.fmn span{flex:1;min-width:0}.fmn strong{display:block;font-size:17px;font-weight:600}.fmn small{display:block;font-size:14px;line-height:1.35;color:var(--soft)}.fmn .ex{color:var(--ink)}.fmn em{flex:none;font-style:normal;font-size:19px;font-weight:600;text-align:right}.fmn em small{font-size:15px;font-weight:500;color:var(--ink)}.fmn em{line-height:1.25}.fmn em .st{line-height:1.3;margin:1px 0 0;font-size:13px;font-weight:400;color:var(--soft)}.fmn em .no{color:var(--red)}.fr .put1{flex:none;font-size:14px;color:var(--soft);min-height:44px}
 .fbar{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(90px + var(--bot));max-width:560px;margin:auto;display:grid;grid-template-columns:1fr .7fr 1.4fr;gap:8px;padding:8px;border-radius:18px;background:#fff;box-shadow:0 4px 20px #0003}.fbar button{min-height:50px;border-radius:13px;background:var(--tile);font-size:16px;font-weight:500}.fbar .dk{background:var(--red);color:#fff;font-weight:600}.rvl.up{margin-bottom:84px}
@@ -246,7 +250,7 @@ const binAt=()=>{AT={};AT2={};for(const r of D.styles)for(const c of codesOf(r[2
 const ccmp=(a,b)=>{const f=t=>(/^\((\w+)\)/.exec(t)?.[1]||t).toUpperCase(),x=f(a),y=f(b),n=/^\d+$/;return n.test(x)-n.test(y)||(x<y?-1:x>y?1:0)};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 // 날마다 받은 입고(전표생성일 다음 날 들어온다). 새 날짜가 앞
-let rcvA=WEB&&API?store.get("rcv"):null,errA=WEB&&API?store.get("err"):null,iday="";const nextDay=d=>new Date(Date.parse(d+"T00:00:00Z")+864e5).toISOString().slice(0,10);
+let rcvA=WEB&&API?store.get("rcv"):null,errA=WEB&&API?store.get("err"):null,inA=null,bxs=null,bxAt=0,iday="";const nextDay=d=>new Date(Date.parse(d+"T00:00:00Z")+864e5).toISOString().slice(0,10);
 // 오후 3시까지는 오늘 입고, 그 뒤에는 가장 새 것
 const rcvDay=l=>new Date().getHours()<15&&l.find(x=>x.date===dayAgo(0))||l[0],rdays=()=>{const l=(rcvA||[]).map(([d,rows])=>({date:nextDay(d),rows}));if(D?.rcv?.rows?.length&&!l.some(x=>x.date===D.rcv.date))l.push(D.rcv);return l.sort((a,b)=>a.date<b.date?1:-1)};
 let SKU=null;const fill=j=>{BY={};IN={};
@@ -266,12 +270,13 @@ let base=WEB&&API?store.get("data"):null,auto=WEB&&API?store.get("auto"):null;co
 const mix=(d,a)=>{if(!Array.isArray(a?.rows)||!(a.at>(d.stock?.at||"")))return d;const got=new Set(a.rows.map(r=>r[0])),had=new Set(d.styles.map(r=>r[0])),pick=i=>Object.fromEntries(all.filter(r=>r[i]).map(r=>[r[0],r[i]]));
  const all=[...a.rows,...[...d.styles,...d.more||[]].filter(r=>!got.has(r[0])).map(r=>[r[0],r[1],0,r[2],d.bin2?.[r[0]]||"",d.bin8?.[r[0]]||""])];
  return{...d,at:a.at,styles:all.filter(r=>r[2]>0||had.has(r[0])).sort((x,y)=>y[2]-x[2]).map(r=>[r[0],r[1],r[3],r[2]>0?0:1]),more:all.filter(r=>!(r[2]>0||had.has(r[0]))).map(r=>[r[0],r[1],r[3]]),stock:{at:a.at,n:Object.fromEntries(all.map(r=>[r[0],r[2]]))},bin2:pick(4),bin8:pick(5)}};
-const load=()=>{fill(mix(base.data,auto));if(WEB)SKU=auto?.sku?.at>(base.sku?.at||"")?auto.sku:base.sku},idle=()=>{if(document.body.dataset.v==="home"&&!trail.length&&!$("q").value&&document.activeElement!==$("q"))back()};
+const load=()=>{fill(mix(base.data,auto));if(WEB)SKU=auto?.sku?.at>(base.sku?.at||"")?auto.sku:base.sku;if(WEB&&base.img)D.img={b:D.img?.b||"",s:{...Object.fromEntries(Object.entries(base.img).filter(x=>x[1])),...D.img?.s}}},idle=()=>{if(document.body.dataset.v==="home"&&!trail.length&&!$("q").value&&document.activeElement!==$("q"))back()};
 if(old?.data)load();
 const data=old?.data?Promise.resolve():fresh.then(j=>{base=j;load()});
 if(old?.data)fresh.then(j=>{base=j;load();applyDone();idle()},()=>tell("새 자료를 받지 못해 전에 받은 것을 보여 드려요. 재고 시각을 확인해 주세요."));
 const pullAuto=()=>call("auto:"+(auto?.at||""),40000).then(j=>{okAt=Date.now();if(!Array.isArray(j.rows)){if(auto){auto.st=j.st;if(onHome())redo()}return}auto=j;store.set("auto",j);data.then(()=>{load();applyDone();idle()},()=>{})},()=>{});
-let rat=0;const pullRcv=()=>{if(!WEB||!API||Date.now()-rat<18e4)return;rat=Date.now();call("rcv",40000).then(j=>{if(Array.isArray(j.err)){errA=j.err;store.set("err",errA)}if(!Array.isArray(j.days)||!j.days.length&&!errA?.length)return;rcvA=j.days;store.set("rcv",rcvA);data.then(()=>{load();if(tab==="rcv"&&!trail.length)redo();else idle()},()=>{})},()=>{rat=0})};
+let rat=0,inBusy=0;const pullBox=d=>{if(!inA||bxs?.day===d&&Date.now()-bxAt<6e4)return;if(bxs?.day!==d)bxs=null;bxAt=Date.now();const t=bxAt;bxs??={day:d,was:null,now:null,wait:1};call("rbox:"+d,40000).then(j=>{if(t!==bxAt||j.day!==d)return;const same=JSON.stringify(bxs)===JSON.stringify(j);bxs=j;if(!same&&tab==="rcv"&&ikind==="오차"&&!stream)redo()},()=>{})};
+const pullRcv=()=>{if(!WEB||!API||Date.now()-rat<18e4)return;rat=Date.now();call("rcv",40000).then(j=>{if(Array.isArray(j.err)){errA=j.err;store.set("err",errA)}if(Array.isArray(j.in)&&!inBusy)inA=j.in;if(!Array.isArray(j.days)||!j.days.length&&!errA?.length)return;rcvA=j.days;store.set("rcv",rcvA);data.then(()=>{load();if(tab==="rcv"&&!trail.length)redo();else idle()},()=>{})},()=>{rat=0})};
 if(WEB&&API){pullAuto();setTimeout(pullRcv,1500);setInterval(()=>{if(!document.hidden)pullAuto()},18e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullAuto()})}
 data.catch(e=>tell(WEB&&!API?"받은 링크로 열어 주세요. 주소 뒤쪽이 빠져 있어요.":"위치 자료를 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요."));
 
@@ -302,9 +307,9 @@ const maps=(cells,tap,all=cells)=>[1,2].filter(m=>all.some(c=>CELL[c]?.m===m)).m
 const bigMap=on=>{let c="";const f=()=>{T("창고 도면");again(f);return[el("div","ware one",...maps(c?[c]:on,k=>{c=c===k?"":k;tell("");redo()},on)),...cellBody(c||on[0],1)]};go(f);$("out").querySelector(".on")?.scrollIntoView({block:"center"})};
 const top2=(cells,side)=>{const on=cells.filter(c=>CELL[c]);if(!on.length)return el("div","top2 card nomap",el("div","side",...side));const b=el("button","fars",...[1,2].filter(m=>on.some(c=>CELL[c].m===m)).map(m=>el("span","",el("b","",m+"창고"),far(m,on))));b.setAttribute("aria-label","도면 크게 보기");b.onclick=()=>bigMap(on);return el("div","top2 card",el("div","side",...side),b)};
 // 상품 사진 칸. 사진 주소는 자료의 img(b: 앞부분, s: 스타일마다 뒷부분). 없거나 안 열리면 사진 칸을 없앤다. 열리면 모서리에 크게 보기 표시가 붙는다
-const picBox=code=>{const u=D.img?.s[code];if(!u)return null;const e=el("button","pbox");e.disabled=true;e.setAttribute("aria-label","상품 사진 크게 보기");{const i=new Image();i.alt="상품 사진";i.decoding="async";i.referrerPolicy="no-referrer";i.onerror=()=>{e.parentNode?.classList.add("nopic");e.remove()};i.onload=()=>{e.replaceChildren(i);e.insertAdjacentHTML("beforeend",'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M4 4l6 6M15 4h5v5M20 4l-6 6M20 15v5h-5M20 20l-6-6M9 20H4v-5M4 20l6-6"/></svg>');e.disabled=false;e.onclick=()=>{const g=i.cloneNode();g.className="pbig";popup(code,[g,el("p","pcap",BY[code][1])])}};i.src=D.img.b+u}return e};
+const picBox=code=>{const u=D.img?.s[code];if(!u)return null;const e=el("button","pbox");e.disabled=true;e.setAttribute("aria-label","상품 사진 크게 보기");{const i=new Image();i.alt="상품 사진";i.decoding="async";i.referrerPolicy="no-referrer";i.onerror=()=>{e.parentNode?.classList.add("nopic");e.remove()};i.onload=()=>{e.replaceChildren(i);e.insertAdjacentHTML("beforeend",'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M4 4l6 6M15 4h5v5M20 4l-6 6M20 15v5h-5M20 20l-6-6M9 20H4v-5M4 20l6-6"/></svg>');e.disabled=false;e.onclick=()=>{const g=i.cloneNode();g.className="pbig";popup(code,[g,el("p","pcap",BY[code][1])])}};i.src=picUrl(u)}return e};
 // 목록의 작은 사진. 화면에 보이는 것만 받는다
-const thumb=code=>{const e=el("i","th"),u=D.img?.s[code];if(u){const i=new Image();i.alt="";i.loading="lazy";i.decoding="async";i.referrerPolicy="no-referrer";i.onerror=()=>i.remove();i.src=D.img.b+u;e.append(i)}return e};
+const picUrl=u=>u.startsWith("https://")?u:D.img.b+u,thumb=code=>{const e=el("i","th"),u=D.img?.s[code];if(u){const i=new Image();i.alt="";i.loading="lazy";i.decoding="async";i.referrerPolicy="no-referrer";i.onerror=()=>i.remove();i.src=picUrl(u);e.append(i)}return e};
 // BIN8에 OUT이 적혀 있으면 본사가 이 상품을 보내지 않는다
 const isOut=v=>/^out$/i.test(v||"");
 const noCell=cs=>cs.every(c=>/^3S0[78]$/.test(c))?"지금은 없어진 자리예요.":"평면도에 아직 그려지지 않은 칸이에요.";
@@ -469,6 +474,44 @@ function mvForm(done,sc){const one=sc!==undefined,box=el("div",one?"":"card"),in
  pickMap.ontoggle=()=>{if(pickMap.children.length<2)pickMap.append(wares({tap:c=>{mv.to=c==="2창후방"?"2창후방잡화":c;inp.value=mv.to;draw();(one?$("dl"):window).scrollTo({top:0})}}))};
  draw();redo=draw;box.append(...[segs,ft,inp,sc,note,out,b,del,pickMap].filter(Boolean));return box}
 
+/* 입고 오차. 오차검수가 넣은 줄(errA)과 어플에서 적은 줄(inA)을 단품마다 하나로 합친다. 둘 다 있으면 어플에서 적은 것이 이긴다
+   박스는 bxs: {day, was: 전날 전표, now: 그날 전표}, 저마다 {at, rows:[[송장, 장수, 입고장수, 단품 종류, 검수한 종류, [[단품, 장수]…], 착오]…]}. -1은 모르는 값이고, 그런 박스는 검수된 것으로 치지 않는다 */
+const errsOf=d=>{const m=new Map();for(const l of[errA||[],inA||[]])for(const x of l)if(x[0]===d&&x[1]!=="없음")m.set(x[1].slice(0,15),[x[0],x[1].slice(0,15),...x.slice(2)]);return[...m.values()].filter(x=>x[4]!==x[5]).sort((a,b)=>a[1]<b[1]?-1:1)};
+const rcvI=()=>{const l=rdays().slice(0,6);return l.find(x=>x.date===iday)||rcvDay(l)},boxDone=b=>b.slice(1,5).every(x=>x>=0)&&b[3]>0&&b[4]===b[3]&&(b[2]===b[1]||b[6]>0),boxSay=b=>boxDone(b)?b[6]>0?"검수됨, 착오 있음":"검수됨":b.slice(1,5).some(x=>x<0)||b[4]>=b[3]?"확인 필요":b[4]||b[2]?`검수 ${b[4]}/${b[3]}종류`:"미검수";
+const boxesOf=(c,exp)=>{const has=o=>(o?.rows||[]).flatMap(b=>{const q=(b[5]||[]).reduce((t,x)=>t+(x[0]===c?x[1]:0),0);return q?[[b,q]]:[]}),l=has(bxs?.was),n=l.reduce((t,x)=>t+x[1],0);return n&&n>=exp?l:[...l,...has(bxs?.now)]};
+const boxLines=(c,exp)=>{const l=boxesOf(c,exp);return l.map(([b,q])=>el("p","",el("span","",b[0]),el("i","",el("span","",el("b","",q+"장")),el("span",boxDone(b)?"":"no",boxSay(b)))))};
+const errFind=()=>{const f=el("form","fnd"),i=el("input"),b=el("button","scn",SCAN(),"바코드");i.placeholder="오차 난 상품";i.autocomplete="off";i.spellcheck=false;i.setAttribute("autocapitalize","characters");i.setAttribute("enterkeyhint","search");i.setAttribute("aria-label","오차 난 상품의 스타일코드나 이름");b.type="button";b.onclick=()=>start(ERR);
+ f.onsubmit=e=>{e.preventDefault();const t=i.value.trim().toUpperCase(),k=t.replace(/[\s\-]/g,"");if(!k)return;i.blur();const g=kind(k);if(g?.style)return errBox(g.style,g.size?g:null);
+  const I=rcvI(),got=new Map(),hit=(c,n)=>c.includes(k)||t.split(/\s+/).every(w=>(n||"").toUpperCase().includes(w));for(const r of I.rows)if(hit(r[1],r[2]))got.set(r[1],r[2]);if(!got.size)for(const r of D.styles)if(hit(r[0],r[1]))got.set(r[0],r[1]);
+  const l=[...got].slice(0,40);if(l.length===1)return errBox(l[0][0]);
+  popup(l.length?"상품 고르기":"없는 상품이에요",l.map(([c,n])=>{const x=el("button","rv pk",el("div","rvh",thumb(c),el("span","",el("strong","",c),el("small","",n))));x.onclick=()=>{const d=$("dl");d.onclose=()=>{d.replaceChildren();errBox(c)};d.close()};return x}))};f.append(i,b);return f};
+function errBox(code,tag){const I=rcvI(),L=[],add=(ct,cn,z,zn,q)=>{const o=L.find(x=>x.ct===ct&&x.z===z);o?o.q+=q:L.push({ct,cn,z,zn,q})},S=SKU?.s[code],zn=z=>S?.[1].find(x=>x[0]===z)?.[1]||z.replace(/^0+/,"");
+ for(const r of I.rows)if(r[1]===code)for(const[c,zs]of r[4])for(const[z,q]of zs)add(c.match(/^\((\w+)\)/)?.[1]||c.slice(0,2),c,z,zn(z),q);
+ for(const c of S?.[0]||[])for(const z of S[1])add(c[0],`(${c[0]})${c[1].replace(/^\(\w+\)/,"")}`,z[0],z[1],0);if(tag?.color&&tag.size)add(tag.color,`(${tag.color})`,tag.size,zn(tag.size),0);
+ const name=I.rows.find(r=>r[1]===code)?.[2]||BY[code]?.[1]||"";if(!L.length)return popup(code,[el("p","sub","이 상품의 컬러와 사이즈를 찾지 못했어요. 텍을 스캔해 주세요.")]);
+ L.sort((a,b)=>a.z<b.z?-1:1);const live=L.filter(x=>x.q),cs=[...new Map(L.map(x=>[x.ct,x.cn]))].sort((a,b)=>L.some(x=>x.ct===b[0]&&x.q)-L.some(x=>x.ct===a[0]&&x.q)||ccmp(a[1],b[1]));let ct=tag?.color&&tag.size?tag.color:cs.length===1?cs[0][0]:live.length&&live.every(x=>x.ct===live[0].ct)?live[0].ct:"",z=tag?.color?tag.size||"":live.length===1?live[0].z:"",n=null;
+ const box=el("div","erb"),chip=(t,on,q,f)=>{const b=el("button",q?"":"nil",t,q?el("small","",q):null);b.setAttribute("aria-pressed",on);b.onclick=f;return b};
+ const draw=()=>{const x=L.find(x=>x.ct===ct&&x.z===z),c15=x?code+ct+z:"",mine=inA.find(e=>e[0]===I.date&&e[1].slice(0,15)===c15),had=x&&errsOf(I.date).find(e=>e[1]===c15);if(x&&n===null)n=had?had[5]:x.q;
+  const h=el("button","rvh",thumb(code),el("span","",el("strong","",code),el("small","",name)));h.onclick=()=>{$("dl").close();go(()=>styleOf(code,x?{color:ct,size:z}:undefined))};
+  const kids=[h,el("div","dys wr",...cs.map(([k,t])=>chip(t,k===ct,L.reduce((a,x)=>a+(x.ct===k?x.q:0),0),()=>{ct=k;if(!L.some(x=>x.ct===ct&&x.z===z))z="";n=null;draw()}))),ct?el("div","dys wr",...L.filter(x=>x.ct===ct).map(y=>chip(y.zn,y.z===z,y.q,()=>{z=y.z;n=null;draw()}))):null];
+  if(x){const inp=el("input"),dv=el("b"),btn=(t,l,d)=>{const b=el("button","",t);b.setAttribute("aria-label",l);b.onclick=()=>{n=Math.max(0,n+d);inp.value=n;say()};return b},ok=el("button","end dk","저장"),say=()=>{const d=n-x.q;dv.textContent=d?(d>0?"+":"−")+Math.abs(d):"맞음";dv.className=d<0?"no":"";ok.disabled=!d&&!had};
+   inp.type="text";inp.inputMode="numeric";inp.value=n;inp.maxLength=4;inp.setAttribute("aria-label","실제 장수");inp.onfocus=()=>inp.select();inp.oninput=()=>{n=+inp.value.replace(/\D/g,"")||0;say()};inp.onblur=()=>{inp.value=n};
+   ok.onclick=()=>{$("dl").close();errSend(I.date,c15,name,x.cn,x.q,n)};
+   const bl=boxLines(c15,x.q),full=boxesOf(c15,x.q).reduce((t,y)=>t+y[1],0)>=x.q,part=[bxs?.was,bxs?.now].some(o=>o?.rows.some(b=>!b[5]));
+   kids.push(el("div","ern",el("div","",el("small","","전표"),el("b","",x.q)),el("div","stp",el("small","","실제"),el("span","",btn("−","한 장 빼기",-1),inp,btn("+","한 장 더하기",1))),el("div","",el("small","","오차"),dv)),
+    bl.length?el("div","rvc bxl",...bl):null,bl.length&&(full||!part)?null:el("p","sub",part?"박스 안을 받는 중이에요":!bxs?.was?"박스 자료가 아직 없어요":x.q?"이 상품이 든 박스를 찾지 못했어요":"이날 전표와 박스에 없어요"),ok);
+   if(mine){const del=el("button","del","지우기");del.onclick=()=>{$("dl").close();errSend(I.date,c15,name,x.cn,x.q,null)};kids.push(del)}say()}
+  box.replaceChildren(...kids.filter(Boolean))};draw();popup("오차",[box])}
+// 바로 화면에 보이고 시트에 적는다. 못 적으면 되돌린다. 전표와 같은 장수는 오차검수 줄을 덮을 때만 남긴다
+const errSend=(date,code,name,color,exp,real)=>{const was=inA,sheet=(errA||[]).some(x=>x[0]===date&&x[1].slice(0,15)===code);if(real===exp&&!sheet)real=null;inA=[...inA.filter(x=>!(x[0]===date&&x[1].slice(0,15)===code)),...(real==null?[]:[[date,code,name,color,exp,real]])];tell("");redo();inBusy++;const q=inBusy;
+ call({op:"err",date,code,name,color,exp,real,who},30000).then(j=>{if(q===inBusy){inBusy=0;inA=j.in;if(tab==="rcv"&&!trail.length&&!stream)redo()}},()=>{if(q===inBusy){inBusy=0;inA=was;if(tab==="rcv"&&!trail.length&&!stream)redo()}tell("저장하지 못했어요. 다시 해 주세요.")})};
+// 검수가 안 끝난 박스. 안 온 것일 수도, 아직 검수를 안 했을 수도 있다
+const openBoxes=()=>(bxs?.was?.rows||[]).filter(b=>!boxDone(b)),boxRow=()=>{const l=openBoxes();if(!bxs?.was)return null;const b=el("button","row",el("span","",el("strong","","미검수 박스")),el("em",l.length?"n":"n no",l.length?`${l.length}개, ${l.reduce((t,x)=>t+x[1],0).toLocaleString()}장`:"없음"));if(l.length)b.onclick=()=>go(boxList);else b.disabled=true;return b};
+function boxList(){T("미검수 박스");const e=new Set(errsOf(rcvI().date).filter(x=>x[5]<x[4]).map(x=>x[1])),bad=b=>(b[5]||[]).filter(x=>e.has(x[0])).length,l=openBoxes().sort((a,b)=>bad(b)-bad(a)||(a[0]<b[0]?-1:1));redo=()=>{const y=scrollY;paint(boxList);scrollTo(0,y)};
+ return[el("p","rvs",`${l.length}개, ${l.reduce((t,x)=>t+x[1],0).toLocaleString()}장`),...l.map(b=>{const k=bad(b),x=el("button","row",el("span","",el("strong","num",b[0]),el("small",k?"err":"",(k?"오차 난 상품 있음":`${b[3]}종류`)+(b[2]?`, ${boxSay(b)}`:""))),el("em","n",b[1]+"장"));
+  x.onclick=()=>popup(b[0],[el("p","sub",`${b[1]}장, ${boxSay(b)}`),...(b[5]||[]).map(([c,q])=>{const s=c.slice(0,10),S=SKU?.s[s],cn=S?.[0].find(y=>y[0]===c.slice(10,12))?.[1]||rcvI().rows.flatMap(r=>r[1]===s?r[4]:[]).find(y=>y[0].startsWith(`(${c.slice(10,12)})`))?.[0]||c.slice(10,12);
+   return el("div","rv pk",el("div","rvh",thumb(s),el("span","",el("strong",e.has(c)?"no":"",s),el("small","",`${cn}, ${S?.[1].find(y=>y[0]===c.slice(12))?.[1]||c.slice(12).replace(/^0+/,"")}`)),el("em","",q+"장")))}),...(b[5]?[]:[el("p","sub","박스 안을 받는 중이에요")])]);return x})]}
+
 /* 도면에서 보는 들어올 것. 칸에 적힌 자리가 여럿이면(1A04-06) 장수는 첫 칸에 한 번만 센다 */
 const inHead=()=>md(D.ipgo?.date)+(D.ipgo?.date>=today()?" 들어올 것":" 입고"),sum=l=>l.reduce((t,r)=>t+r.q,0);
 const inRow=r=>{const n=D.stock?.n[r.s],b=el("button","row",el("span","",el("strong","",r.s,rotTag(r.s)),el("small","",r.n),el("small","",r.c.map(([c,q])=>`${c} ${q}`).join(", "))),el("em","",r.q+"장",el("small","",n==null?"":`지금 재고 ${n.toLocaleString()}`)));b.onclick=()=>go(()=>styleOf(r.s));return b};
@@ -562,7 +605,7 @@ const TAB={menu(){redo=()=>paint(TAB.menu);
 // 입고리스트. rcv: {date, rows:[[유형, 스타일, 이름, 복종, [[컬러, [[사이즈, 장수]…]]…]]…]}. 자리는 지금 BIN1을 보인다
  rcv(){pullRcv();const days=rdays().slice(0,6),I=days.find(x=>x.date===iday)||rcvDay(days),stale=WEB&&auto?.at&&new Date().getHours()>=7&&auto.at.slice(0,10)<dayAgo(0),all=I?.rows||[];if(!all.length)return[el("p","big gap","입고리스트가 아직 없어요")];redo=()=>{const y=scrollY;paint(TAB.rcv);scrollTo(0,y)};
   const q=r=>r[4].reduce((t,c)=>t+c[1].reduce((a,z)=>a+z[1],0),0),tot=l=>l.reduce((t,r)=>t+q(r),0),b1=r=>{const m=pend(r[1],"BIN1");return m?real(m.to):BY[r[1]]?.[2]||""},K=["초도","컬러추가","필업"],of=k=>all.filter(r=>r[0]===k);
-  const no=all.filter(r=>!b1(r)),wk=x=>"일월화수목금토"[new Date(x+"T00:00:00").getDay()],ord="GWCMKUA",E=(errA||[]).filter(x=>x[0]===I.date),er=E.filter(x=>x[1]!=="없음"),err=!nobin&&ikind==="오차";
+  const no=all.filter(r=>!b1(r)),wk=x=>"일월화수목금토"[new Date(x+"T00:00:00").getDay()],ord="GWCMKUA",E=(errA||[]).filter(x=>x[0]===I.date),er=errsOf(I.date),err=!nobin&&ikind==="오차";if(err)pullBox(I.date);
   const base=nobin?no:of(ikind),cnt=l=>new Set(l.map(r=>r[1])).size,g=SEX.find(x=>x[0]===isex)&&base.some(r=>sexOf(r)===isex)?isex:"",inG=g?base.filter(r=>sexOf(r)===g):base,its=[...new Set(inG.map(r=>r[1].slice(2,4)))].sort(),it=its.includes(iitem)?iitem:"";
   const l=(it?inG.filter(r=>r[1].slice(2,4)===it):inG).sort((a,b)=>(nobin?K.indexOf(a[0])-K.indexOf(b[0]):0)||ord.indexOf(a[3])-ord.indexOf(b[3])||(a[1]<b[1]?-1:1));
   const nb=el("button","chip",`자리 없음 ${cnt(no)}`);nb.setAttribute("aria-pressed",nobin);nb.onclick=()=>{nobin=!nobin;paint(TAB.rcv)};
@@ -570,11 +613,11 @@ const TAB={menu(){redo=()=>paint(TAB.menu);
   const line=(c,name,tag,em,sub,f)=>{const e=el("button","rv",el("div","rvh",thumb(c),el("span","",el("strong","",c,tag?el("b","tag w",tag):null),el("small","",name)),el("em","",em,sub)));e.onclick=()=>go(f);return e},bin=c=>{const m=pend(c,"BIN1"),b=m?real(m.to):BY[c]?.[2]||"";return el("small",b?"":"no",b||"자리 없음")};
   const zn=(s,z)=>SKU?.s[s]?.[1].find(x=>x[0]===z)?.[1]||z.replace(/^0+/,"");
   const row=r=>{const e=line(r[1],r[2],nobin&&r[0],q(r)+"장",bin(r[1]),()=>styleOf(r[1]));e.append(el("div","rvc",...r[4].map(([c,z])=>el("p","",el("span","",c),el("i","",...z.map(([k,n])=>el("span","",zn(r[1],k)+" ",el("b","",n))))))));return e};
-  const erow=x=>{const c=x[1].slice(0,10),t={color:x[1].slice(10,12),size:x[1].slice(12,15)},z=SKU?.s[c]?.[1].find(y=>y[0]===t.size)?.[1]||t.size.replace(/^0+/,""),n=x[5]-x[4],e=line(c,x[2],"",el("b",n<0?"no":"",(n>0?"+":"−")+Math.abs(n)),bin(c),()=>styleOf(c,t));e.querySelector("span").append(el("small","ex",`${x[3]}, ${z}`),el("small","ex",x[4]?`전표 ${x[4]}, 실사 ${x[5]}`:`전표에 없음, 실사 ${x[5]}`));return e};
+  const erow=x=>{const c=x[1].slice(0,10),t={color:x[1].slice(10,12),size:x[1].slice(12,15)},bl=boxLines(x[1],x[4]),z=SKU?.s[c]?.[1].find(y=>y[0]===t.size)?.[1]||t.size.replace(/^0+/,""),n=x[5]-x[4],e=line(c,x[2],"",el("b",n<0?"no":"",(n>0?"+":"−")+Math.abs(n)),bin(c),()=>styleOf(c,t));if(inA)e.onclick=()=>errBox(c,t);if(bl.length)e.append(el("div","rvc bxl",...bl));e.querySelector("span").append(el("small","ex",`${x[3]}, ${z}`),el("small","ex",x[4]?`전표 ${x[4]}, 실제 ${x[5]}`:`전표에 없음, 실제 ${x[5]}`));return e};
   return[el("section","card rvt",el("div","",el("p","big",`${md(I.date)}(${wk(I.date)}) 입고`),el("p","sub",`${cnt(all)}개 스타일, ${tot(all).toLocaleString()}장`),stale?el("p","sub no",`${md(auto.at.slice(0,10))} ${auto.at.slice(11)} 자료`):null),no.length?nb:null),
    days.length>1?chips("",days.map(x=>[x.date,md(x.date)+" "+wk(x.date)]),I.date,k=>{if(k)iday=k;nobin=false}):null,
    seg([...K.map(k=>[k,`${k} ${of(k).length}`]),["오차",er.length?`오차 ${er.length}`:"오차"]],nobin?"":ikind,k=>{ikind=k;nobin=false;paint(TAB.rcv)}),
-   ...err?[el("p","rvs",!E.length?"아직 실사 결과가 없어요":!er.length?"오차가 없어요":`${er.length}줄, −${er.reduce((t,x)=>t+Math.max(0,x[4]-x[5]),0)} +${er.reduce((t,x)=>t+Math.max(0,x[5]-x[4]),0)}`),er.length?el("section","card rvl",...er.map(erow)):null]
+   ...err?[inA?errFind():null,el("p","rvs",!E.length&&!er.length?inA?"적은 오차가 없어요":"아직 실사 결과가 없어요":!er.length?"오차가 없어요":`${er.length}줄, −${er.reduce((t,x)=>t+Math.max(0,x[4]-x[5]),0)} +${er.reduce((t,x)=>t+Math.max(0,x[5]-x[4]),0)}`),er.length?el("section","card rvl",...er.map(erow)):null,boxRow()]
    :[chips("sx",[["","전체"],...SEX.filter(x=>base.some(r=>sexOf(r)===x[0])).map(([k])=>[k,k,base.filter(r=>sexOf(r)===k).length])],g,k=>{isex=k;iitem=""}),its.length>1?chips("it",its.map(k=>[k,k,inG.filter(r=>r[1].slice(2,4)===k).length]),it,k=>{iitem=k}):null,
     el("p","rvs",`${cnt(l)}개 스타일, ${tot(l).toLocaleString()}장`),l.length?el("section","card rvl",...l.map(row)):null]]},
  fix(){return fixOf()},
@@ -614,7 +657,7 @@ $("form").onsubmit=e=>{e.preventDefault();$("q").blur();tell("");$("alt").hidden
 
 /* 바코드 읽는 도구 */
 let zx;const reader=()=>zx??=fetch("zxing/reader/zxing_reader.wasm").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(wasmBinary=>ZXingWASM.prepareZXingModule({overrides:{wasmBinary},fireImmediately:true})).catch(e=>{zx=null;throw Error("TOOL")});
-const read=async img=>{await reader();return(await ZXingWASM.readBarcodes(img,{formats:["Code128","Code39","QRCode"],tryHarder:true,maxNumberOfSymbols:4})).map(r=>r.text.trim()).filter(Boolean)};
+const read=async(img,n=4)=>{await reader();return(await ZXingWASM.readBarcodes(img,{formats:["Code128","Code39","QRCode"],tryHarder:true,maxNumberOfSymbols:n})).map(r=>r.text.trim()).filter(Boolean)};
 const best=l=>l.find(t=>kind(t)?.style)||l.find(t=>kind(t)?.cell)||l[0];
 const isTag=t=>/^SP[A-Z0-9]{15}$/.test(t);
 
@@ -652,7 +695,10 @@ function fixOf(){pullFix(6e4);redo=()=>{const y=scrollY;paint(fixOf);scrollTo(0,
  const old=fxs?.box&&fixOn()&&ago(fxs.box)>=20;
  return[el("div","ctop",el("div","",el("p","bin m",`전표 ${fix.length}개`),el("p","sub",!fix.length?"송장 바코드를 하나씩 스캔해 주세요":`상품 ${sm.toLocaleString()}장`+(un?`, 장수 모름 ${un}개`:"")+(dn?`, 확정됨 ${dn}개`:"")))),on?"":el("div","acts"+(go?" three":""),cl,cp,go),
   old&&!on?el("p","fxe",`미확정 목록이 ${fxs.box.at.slice(5)} 것이에요. 매장 컴퓨터를 확인해 주세요`):"",
-  ...fix.map(x=>{const b=el("button","put1","빼기"),n=noteFix(x);b.hidden=busyFix(x);b.onclick=()=>{fix=fix.filter(y=>y!==x);if(fx)fx.last="";fixPut()};return el("div","row fxr"+(on&&fx?.last===x.n?" now":""),el("span","",el("strong","",x.n),el("small","",[boxOf(x.n)?.[1]||x.s,qOf(x)?qOf(x)+"장":""].filter(Boolean).join(", ")),n?el("em",n[0],n[1]):null),b)})]}
+  ...fix.map(x=>{const b=el("button","put1","빼기"),n=noteFix(x);b.hidden=busyFix(x);b.onclick=()=>{fix=fix.filter(y=>y!==x);if(fx)fx.last="";fixPut()};return el("div","row fxr"+(on&&fx?.last===x.n?" now":""),el("span","",el("strong","",x.n),el("small","",[boxOf(x.n)?.[1]||x.s,qOf(x)?qOf(x)+"장":""].filter(Boolean).join(", ")),n?el("em",n[0],n[1]):null),b)}),...(on?[]:leftBox())]}
+const leftBox=()=>{const l=(fxs?.box?.rows||[]).filter(r=>stOf(r[0])?.state!=="done").sort((a,b)=>a[3]===b[3]?a[1]===b[1]?a[0]<b[0]?-1:1:a[1]<b[1]?-1:1:a[3]<b[3]?1:-1);if(!l.length)return[];
+ return[el("p","rvs lb",`미확정 ${l.length}박스, ${l.reduce((t,r)=>t+r[2],0).toLocaleString()}장`),el("section","card rvl",...l.map(r=>{const had=fix.some(x=>eqn(x.n,r[0])),b=el("button","rv",el("div","rvh",el("span","",el("strong","num",r[0],had?el("b","tag w","스캔함"):null),el("small","",[md(r[3]),r[1]].filter(Boolean).join(", "))),el("em","",r[2]?r[2]+"장":"")));
+  b.onclick=()=>popup(r[0],[el("p","sub",[md(r[3]),r[1],r[2]+"장"].filter(Boolean).join(", ")),...(r[4]||[]).map(([c,q,n,col,z])=>el("div","rv pk",el("div","rvh",thumb(c.slice(0,10)),el("span","",el("strong","",c.slice(0,10)),el("small","",n),el("small","ex",[col,z].filter(Boolean).join(", "))),el("em","",q+"장")))),...(r[4]?[]:[el("p","sub","박스 안을 받는 중이에요")])]);return b}))]};
 /* 판매필업: 고른 시간에 팔린 상품을 창고에서 가져와 채운다. 완료와 제외는 모두가 같이 본다. 회사 어플에서 완료하거나 제외한 것도 크롬 프로그램이 5분마다 옮겨 적는다(누른 사람: 회사 어플)
    받는 것: {date, sale:{at, rows:[[시, 스타일, 컬러, 사이즈, 장수]…]}|null, m:{'시|스타일|컬러|사이즈':[완료, 제외, 누른 사람, 시각]}} */
 let fl=null,lat=0,flq=0,fday=0,fh=store.get("fh")||[9,24],fend=0,fsel=new Set();
@@ -660,7 +706,7 @@ const dayAgo=n=>{const d=new Date(Date.now()-n*864e5);return d.getFullYear()+"-"
 const onFill=()=>tab==="fill"&&!trail.length&&document.body.dataset.v!=="scan",setFill=j=>{if(!("sale"in j)||j.date!==dayAgo(fday))return;const was=JSON.stringify(fl);fl=j;if(onFill()&&was!==JSON.stringify(j)&&document.activeElement?.tagName!=="SELECT")redo()};
 const onHome=()=>tab==="menu"&&!trail.length&&document.body.dataset.v==="home";
 const pullFill=ms=>{if(!WEB||!API||Date.now()-lat<ms)return;lat=Date.now();const q=++flq;call("fill:"+dayAgo(fday),30000).then(j=>{if(q!==flq)return;if(!("sale"in j)){fl={date:dayAgo(fday),sale:null,m:{}};return onFill()&&redo()}setFill(j)},()=>{if(q===flq&&onFill()&&!fl)tell("판매 자료를 받지 못했어요. 인터넷을 확인해 주세요.")})};
-if(WEB&&API){setInterval(()=>{if(document.hidden)return;if(onFill())pullFill(15000)},3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&onFill())pullFill(2000)})}
+if(WEB&&API){setInterval(()=>{if(document.hidden)return;if(tab==="rcv"&&ikind==="오차"&&!nobin&&!stream&&!$("dl").open)pullBox(rcvI()?.date);if(onFill())pullFill(15000)},3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&onFill())pullFill(2000)})}
 // 고른 시간의 줄을 단품마다 모은다. left: 남은 장수, done, skip
 function fillSum(){const o={};for(const r of fl?.sale?.rows||[]){if(r[0]<fh[0]||r[0]>=fh[1])continue;const m=fl.m[fillKey(r)]||[0,0],k=r.slice(1,4).join("|"),x=o[k]??={k,code:r[1],col:r[2],size:r[3],left:0,done:0,skip:0,sold:0,at:"",mine:[],keys:[]},left=Math.max(0,r[4]-m[0]-m[1]);
   x.sold+=r[4];x.done+=m[0];x.skip+=m[1];x.left+=left;if(m[0]+m[1]&&m[2]!=="회사 어플")x.mine.push([fillKey(r),0]);if(m[3]>x.at)x.at=m[3];x.keys.push([fillKey(r),left])}return Object.values(o)}
@@ -694,8 +740,9 @@ let zm=1,hz=null,zq=0;const zoomTo=(z,set)=>{zm=Math.min(5,Math.max(1,z));const 
  s.addEventListener("touchstart",e=>{if(e.touches.length===2){d0=gap(e.touches);z0=zm;e.preventDefault()}},{passive:false});
  s.addEventListener("touchmove",e=>{if(d0&&e.touches.length===2){e.preventDefault();zoomTo(z0*gap(e.touches)/d0)}},{passive:false});
  for(const k of["touchend","touchcancel"])s.addEventListener(k,e=>{if(d0&&e.touches.length<2){d0=0;zoomTo(zm,1)}});for(const k of["gesturestart","gesturechange"])s.addEventListener(k,e=>e.preventDefault())}
+const ERR={};let ox=false;
 async function start(c){
- if(document.body.dataset.v!=="scan")leave();stop();result=null;redo=()=>{};bx=typeof c==="string"?{c,list:[]}:null;fx=c===FIX?{last:"",msg:"",cnt:{}}:null;const me=run,top=trail.at(-1)?.f;mv=bx||fx?null:top===moveOf?mv||{code:"",field:"BIN1",to:""}:null;tell("");$("alt").hidden=true;$("go").disabled=true;reader().catch(()=>{});
+ if(document.body.dataset.v!=="scan")leave();stop();result=null;ox=c===ERR;redo=()=>{};bx=typeof c==="string"?{c,list:[]}:null;fx=c===FIX?{last:"",msg:"",cnt:{},seen:{}}:null;const me=run,top=trail.at(-1)?.f;mv=bx||fx?null:top===moveOf?mv||{code:"",field:"BIN1",to:""}:null;tell("");$("alt").hidden=true;$("go").disabled=true;reader().catch(()=>{});
  try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:3840},height:{ideal:2160}}});
   if(me!==run)return s.getTracks().forEach(t=>t.stop());stream=s}
  catch(e){bx=null;$("alt").hidden=false;scrollTo(0,0);return tell(e?.name==="NotReadableError"?"다른 앱이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 눌러 주세요.":"카메라가 아직 안 열렸어요. 방금 허용을 눌렀다면 한 번 더 눌러 주세요. 클로드 앱 안에서는 카메라가 막혀 있으니, 주소를 복사해서 사파리에 붙여넣어 주세요.")}
@@ -721,12 +768,12 @@ async function look(me,v){let last="",now="",t0=Date.now(),n=0,frames=0,spots=0,
   if(!now&&!mv&&!bx&&!fx)show(el("p","msg t",`${v.videoWidth}×${v.videoHeight}, ${n}번 읽음, 바코드 ${spots}번 보임${other?", 읽은 글자 "+other.slice(0,24):""}${err?", "+err.slice(0,60):""}`))};
  while(me===run){n++;let t="";
   try{const img=v.readyState>=2&&crop(v,n%2?1200:2200); // 한 번은 가볍게, 한 번은 가장 선명하게
-   if(img){frames++;const l=await read(img);if(me!==run)return;
+   if(img){frames++;const l=await read(img,fx?24:4);if(me!==run)return;
     if(fx){let w=l.filter(isWay);if(!w.length){const b=readBlurred(img,isWay);if(b.text)w=[b.text];
       // 막대가 가늘고 길어서 조금만 기울어도 안 읽힌다. 기울인 그림으로 번갈아 다시 본다
-      if(!w.length){const j=await read(tilt([12,-12,20,-20][n%4]));if(me!==run)return;w=j.filter(isWay)}}
+      if(!w.length){const j=await read(tilt([12,-12,20,-20][n%4]),24);if(me!==run)return;w=j.filter(isWay)}}
      // 같은 송장이 두 번 읽혀야 믿는다. 확정에 쓰는 번호라 잘못 읽으면 안 된다
-     for(const x of w){fx.cnt[x]=(fx.cnt[x]||0)+1;if(fx.cnt[x]<2)continue;const had=fix.find(y=>y.n===x)?.q,neu=fixAdd(x,w.length===1?l:[]),again=!neu&&fx.last!==x;
+     for(const x of w){fx.cnt[x]=(fx.cnt[x]||0)+1;if(fx.cnt[x]<2)continue;const had=fix.find(y=>y.n===x)?.q,neu=fixAdd(x,w.length===1?l:[]),again=!neu&&Date.now()-(fx.seen[x]||0)>3000;fx.seen[x]=Date.now();
       if(neu||again){fx.last=x;fx.msg=neu?`${fix.length}개째, ${boxOf(x)?boxOf(x)[1]+" "+boxOf(x)[2]+"장":x}`:"이미 모은 전표예요";$("box").className="ok";setTimeout(()=>{$("box").className=""},260)}
       if(neu||again||had!==fix.find(y=>y.n===x).q){t0=Date.now();fixPut();$("hint").textContent=nextHint()}}
      err="";why();await wait(w.length?90:30);if(Date.now()-t0>12e4)return shut("한동안 스캔하지 않아서 카메라를 껐어요.");continue}
@@ -740,13 +787,14 @@ async function look(me,v){let last="",now="",t0=Date.now(),n=0,frames=0,spots=0,
     if(t!==now){now=t;$("box").className="ok";setTimeout(()=>{$("box").className=""},260);
      // 칸에 담는 중이면 카메라를 끄지 않는다. 다른 자리 라벨을 스캔하면 그 칸으로 옮겨 간다
      if(bx){if(k.style)bx.msg=cellIn(bx.c,k.style);else if(k.cell!==bx.c){const c=k.cell;bx={c,list:[]};result=()=>cellOf(c)}paint(putOf);scrollTo(0,0);$("hint").textContent=nextHint();last=t;await wait(300);continue}
+     if(ox){if(k.style){v.pause();await wait(160);if(me===run){shut();errBox(k.style,k)}return}last=t;await wait(160);continue}
      if(mv){mvScan(k);result=mv.code?moveOf:null;paint(moveOf);scrollTo(0,0);$("hint").textContent=nextHint()}else result=()=>k.style?styleOf(k.style,k):cellOf(k.cell);
      if(!mv||BY[mv.code]&&(mv.to||mv.field==="BIN8")){v.pause();await wait(160);if(me===run)shut();return}}}
    else if(!k)other=t;last=t}
   // 2분 동안 비추지 않으면 배터리를 아끼려고 끈다
   if(Date.now()-t0>12e4)return shut("한동안 스캔하지 않아서 카메라를 껐어요.");
   why();await wait(now&&t===now?160:frames?30:120)}}
-$("go").onclick=()=>start(tab==="fix"&&!trail.length?FIX:0);// 닫으면 카메라를 끈다. 찾은 상품이 있으면 그 화면은 남긴다
+$("go").onclick=()=>start(trail.length?0:tab==="fix"?FIX:tab==="rcv"&&ikind==="오차"&&!nobin&&inA?ERR:0);// 닫으면 카메라를 끈다. 찾은 상품이 있으면 그 화면은 남긴다
 
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&stream)shut("")});
 
