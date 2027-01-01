@@ -1046,7 +1046,7 @@ let fxs=null,fat=0;const eqn=(a,b)=>a.toUpperCase()===b.toUpperCase(),boxOf=n=>{
  fixOn=()=>!!fxs?.box?.on&&fxs.pw!=="off";
 const setFix=j=>{if(j&&"box"in j){fxs=j;if((tab==="fix"||tab==="rep")&&!trail.length&&(document.body.dataset.v!=="scan"||fx))redo()}},pullFix=ms=>{if(!WEB||!API||Date.now()-fat<ms)return;fat=Date.now();call("fix",30000).then(setFix,()=>{})};
 if(WEB&&API)setInterval(()=>{if(!document.hidden&&(tab==="fix"||tab==="rep"))pullFix(fix.some(busyFix)?7000:6e4)},4000);
-const noteFix=x=>{const t=stOf(x.n),b=boxOf(x.n);if(busyFix(x))return["","확정 중"];if(doneFix(x))return["","확정됨"+(t.note?", "+t.note:"")];if(!fxs?.box)return null;
+const noteFix=x=>{const t=stOf(x.n),b=boxOf(x.n);if(busyFix(x))return t.state==="wait"&&fxs.box&&!fxs.box.on?["no","확정 대기"]:["","확정 중"];if(doneFix(x))return["","확정됨"+(t.note?", "+t.note:"")];if(!fxs?.box)return null;
  if(t?.state==="fail")return["no",t.note];if(!b)return["no","미확정 목록에 없어요"];if(x.q&&x.q!==b[2])return["no",`전표는 ${x.q}장, SHOP-LINK는 ${b[2]}장이에요`];return null};
 function askFix(){const l=fix.filter(okFix),by={};for(const x of l){const b=boxOf(x.n),o=by[b[1]]??=[0,0];o[0]++;o[1]+=b[2]}
  const no=el("button","end","취소"),ok=el("button","end dk","확정하기"),er=el("p","fxe",""),i=el("input","fxi"),need=fxs.pw==="on"&&!store.get("fpw");er.hidden=true;i.type="password";i.inputMode="numeric";i.placeholder="비밀번호";i.setAttribute("aria-label","비밀번호");i.autocomplete="off";i.hidden=!need;
@@ -1058,9 +1058,10 @@ function fixOf(){pullFix(6e4);redo=()=>{if(document.activeElement?.closest?.(".f
  const cp=el("button","","송장 복사"),cl=el("button","","전체 비우기"),go=fixOn()?el("button","",can?`${can}개 확정하기`:"확정하기"):null;cp.disabled=cl.disabled=!fix.length;if(go){go.disabled=!can;go.onclick=askFix}
  cp.onclick=()=>navigator.clipboard.writeText(`회전 확정 ${fix.length}개\n`+[...fix].reverse().map(x=>[x.n,boxOf(x.n)?.[1]||x.s,qOf(x)&&qOf(x)+"장"].filter(Boolean).join(" ")).join("\n")).then(()=>{cp.textContent="복사했어요"},()=>tell("복사하지 못했어요. 다시 눌러 주세요."));
  cl.onclick=()=>{const no=el("button","end","취소"),ok=el("button","end dk","전체 비우기"),d=popup(`${fix.length}개를 모두 비울까요?`,[el("div","outs",no,ok)]);no.onclick=()=>d.close();ok.onclick=()=>{d.close();fix=[];fixPut()}};
- const old=fxs?.box&&fixOn()&&ago(fxs.box)>=20;
+ const old=fxs?.box&&(fixOn()||fix.some(busyFix))&&ago(fxs.box)>=20,offN=!old&&fxs?.box&&!fxs.box.on?fix.filter(x=>stOf(x.n)?.state==="wait").length:0;
  return[el("div","ctop",el("div","",el("p","bin m",`전표 ${fix.length}개`),el("p","sub",!fix.length?"송장 바코드를 하나씩 스캔해 주세요":`상품 ${sm.toLocaleString()}장`+(un?`, 장수 모름 ${un}개`:"")+(dn?`, 확정됨 ${dn}개`:"")))),on?"":el("div","acts"+(go?" three":""),cl,cp,go),
   old&&!on?el("p","fxe",`미확정 목록이 ${fxs.box.at.slice(5)} 것이에요. 매장 컴퓨터를 확인해 주세요`):"",
+  offN&&!on?el("p","fxe",`매장 컴퓨터의 회전 확정이 꺼져 있어요. 켜면 ${offN}개를 이어서 확정해요`):"",
   ...fix.map(x=>{const b=el("button","put1","빼기"),n=noteFix(x);b.hidden=busyFix(x);b.onclick=()=>{fix=fix.filter(y=>y!==x);if(fx)fx.last="";fixPut()};return el("div","row fxr"+(on&&fx?.last===x.n?" now":""),el("span","",el("strong","",x.n),el("small","",[boxOf(x.n)?.[1]||x.s,qOf(x)?qOf(x)+"장":""].filter(Boolean).join(", ")),n?el("em",n[0],n[1]):null),b)}),...(on?[]:leftBox())]}
 let fsh=new Set(),fq="",drawLeft=()=>{};
 const FQ={},fqHit=(c,n)=>{const t=fq.trim().toUpperCase(),k=t.replace(/[\s\-]/g,"").slice(0,15);return c.includes(k)||c.startsWith(k.slice(0,10))&&k.length>10||t.split(/\s+/).every(w=>n.toUpperCase().includes(w))};
