@@ -250,12 +250,13 @@ button.wait{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12
 .nwx{display:grid;gap:10px}.nwx .nwc{padding:9px 0 7px;border-radius:18px}.nwx .nwm{width:100%;margin:0;padding:0 12px 2px 17px;justify-content:space-between;color:var(--red)}.nwx .nwm b{font-size:12.5px;font-weight:600;line-height:20px}.nwx .nwm .i{width:15px;height:15px;color:var(--soft)}
 .nwr{display:flex;align-items:center;gap:7px;width:100%;height:30px;padding:0 17px;text-align:left}.nwr span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15.5px;font-weight:500}.nwr small{margin-left:auto;padding-left:6px;font-size:13.5px;color:var(--soft)}.nwr:active{background:#fafafa}
 .nw{flex:none;padding:0 6px;border-radius:9px;background:var(--red);color:#fff;font:700 10px/16px inherit;font-size:10px;line-height:16px;font-style:normal;letter-spacing:.3px}.npl strong .nw{display:inline-block;margin-left:6px;vertical-align:2px}
-.menu .nwx~.sq button{min-height:100px;padding:14px 17px 13px}.menu .sq button:last-child{grid-column:1/3;flex-direction:row;align-items:center;gap:12px;min-height:58px;padding:0 17px}.menu .sq button:last-child span{margin:0}
+.menu .nwx~.sq button{min-height:100px;padding:14px 17px 13px}.menu .sq button:nth-last-child(-n+2){flex-direction:row;align-items:center;gap:12px;min-height:58px;padding:0 17px}.menu .sq button:nth-last-child(-n+2) span{margin:0}
 .nwv{position:relative;height:30px;overflow:hidden}.nwv .nwr{position:absolute;inset:0;transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .35s ease}.nwv .in{transform:translateY(30px);opacity:0}.nwv .up{transform:translateY(-30px);opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.nwv .nwr{transition:opacity .4s ease}.nwv .in,.nwv .up{transform:none}}
 .rdl{min-height:44px;padding:0 14px}.nod{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 12px 17px}.nod p{margin:0;font-size:15.5px}.nod button{flex:none;min-height:42px;padding:0 15px;border-radius:12px;background:var(--red);color:#fff;font-size:15px;font-weight:600}
 .acts.one{display:block}.acts.one button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}.acts.one svg{width:24px;height:19px}
 #off{display:none;margin:0;padding:0 0 9px;text-align:center;font-size:13.5px;color:var(--red)}[data-off] #off{display:block}[data-v=scan] #off{display:none}
+.sw small{font-size:14px;color:var(--soft)}
 </style></head><body data-v="home" data-tab="find">
 <div id="hello" aria-hidden="true"></div>
 <div id="scan" hidden><video id="cam" playsinline muted></video><div id="box"></div><div id="zm"></div><p id="hint" role="status"></p></div>
@@ -813,13 +814,13 @@ const pic=(vb,c,...ps)=>{const s=document.createElementNS("http://www.w3.org/200
 const logo=(c="#fff")=>pic("0 0 600 174","logo",[LOGO,c]);
 /* 처음 화면의 칸과 왼쪽 메뉴가 같이 쓰는 목록 */
 // 설정. 휴대폰마다 따로 남는다. 새 설정은 SETS에 한 줄을 더한다: [이름, 화면 글, 처음 값]
-const SETS=[["fab","바코드 버튼 띄우기",true]],SET=Object.fromEntries(SETS.map(([k,,v])=>[k,store.get("set")?.[k]??v])),setUp=()=>{document.body.toggleAttribute("data-fab",SET.fab)};setUp();
+const SETS=[["fab","바코드 버튼 띄우기",true],["lamp","스캔할 때 플래시 켜기",false],["roll","공지 저절로 넘기기",true]],SET=Object.fromEntries(SETS.map(([k,,v])=>[k,store.get("set")?.[k]??v])),setUp=()=>{document.body.toggleAttribute("data-fab",SET.fab)};setUp();
 const SCAN=()=>$("go").querySelector("svg").cloneNode(true);
 // [화면, 이름, 그림, 그림의 빨간 선, 작은 글, 빨갛게]. 순서는 정한 것(12/31)
-const menus=()=>[["rcv","입고리스트","M7 5H5v16h14V5h-2M9 3h6v4H9z","M8.500 12h7M8.500 16h4.500"],
-  ["fix","회전 확정","M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4","M8 12l3 3 5-6"],
-  ["rot","회전 • 반품","M4 9h16v11H4zM4 9l2.500-5h11L20 9","M15 14.500H9M11.500 12L9 14.500l2.500 2.500"],
+const SETM=["set","설정","M4 7h9M19 7h1M4 17h1M11 17h9","M16 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5M8 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5"],menus=()=>[["rcv","입고리스트","M7 5H5v16h14V5h-2M9 3h6v4H9z","M8.500 12h7M8.500 16h4.500"],
   ["fill","판매필업","M5 8h14l1 12H4zM8.500 8a3.500 3.500 0 0 1 7 0","M12 17v-5M9.500 14L12 11.500 14.500 14"],
+  ["rot","회전 • 반품","M4 9h16v11H4zM4 9l2.500-5h11L20 9","M15 14.500H9M11.500 12L9 14.500l2.500 2.500"],
+  ["fix","회전 확정","M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4","M8 12l3 3 5-6"],
   ["map","창고 도면","M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z","M14 14h6v6h-6z"],
   ["mvs","BIN값 바꾸기","M4 4h7v7H4zM13 13h7v7h-7z","M15 6h3v4M20 8l-2 2-2-2M9 18H6v-4M4 16l2-2 2 2"],
   ["news","공지","M4 10v4h3l9 4.500v-13L7 10zM7.500 14.500l1 5h3l-1-3.500","M19 9a4 4 0 0 1 0 6"],
@@ -829,7 +830,7 @@ let okAt=0;const warn=()=>{const t=new Date().toTimeString().slice(0,5);if(!WEB|
  const out=auto.st?.e==="로그인 필요"&&auto.st.at>=auto.at;return out||ago(auto)>=20?[out?"SHOP-LINK 로그인이 풀렸어요":"재고가 멈췄어요",`마지막 자료 ${auto.at.slice(0,10)===dayAgo(0)?"":md(auto.at.slice(0,10))+" "}${auto.at.slice(11)}`]:null};
 const opens=(b,t)=>{if(t==="news"){b.dataset.t=t;b.onclick=()=>{$("side").close();if(tab!=="menu"||trail.length)home("menu");newsGo(nkind)};return b}if(!t){b.disabled=true;return b}b.dataset.t=t;b.onclick=()=>{$("side").close();home(t);if(t==="find")$("q").focus()};return b};
 function side(){const d=$("side"),sc=el("button","big1",SCAN(),"바코드");sc.onclick=()=>{d.close();if(tab!=="menu"||trail.length)home("menu");start()};
- d.replaceChildren(logo("#a6262b"),...[["find","상품 찾기","M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13","M15.500 15.500L20.500 20.500"],...menus(),["set","설정","M4 7h9M19 7h1M4 17h1M11 17h9","M16 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5M8 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5"]].map(([t,name,a,b])=>opens(el("button","",ic(a,b),el("span","",name),t?ic("M9 5l7 7-7 7"):el("small","","준비중")),t)),sc);
+ d.replaceChildren(logo("#a6262b"),...[["find","상품 찾기","M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13","M15.500 15.500L20.500 20.500"],...menus(),SETM].map(([t,name,a,b])=>opens(el("button","",ic(a,b),el("span","",name),t?ic("M9 5l7 7-7 7"):el("small","","준비중")),t)),sc);
  d.onclick=e=>{if(e.target===d&&e.clientX>d.getBoundingClientRect().right)d.close()};if(WEB&&!history.state?.in)history.pushState({in:1},"");d.showModal();d.focus();d.scrollTop=0}
 $("mn").onclick=side;$("lg").append(logo("#a6262b"));
 // 회사 문서보안으로 잠긴 파일은 읽지 않는다
@@ -892,7 +893,7 @@ const postOf=([no,t,at,k])=>{nSaw(no);document.querySelectorAll(`.nw[data-n="${n
 let nseen=store.get("nseen");const nSaw=(...l)=>{nseen=[...new Set([...l,...nseen||[]])].slice(0,300);store.set("nseen",nseen)},nNew=x=>{if(!nseen)nSaw(...news.map(x=>x[0]));if(nseen.includes(x[0])||x[2].slice(0,10)<dayAgo(14))return null;const e=el("i","nw","NEW");e.dataset.n=x[0];return e};
 const newsGo=k=>{nkind=k;go(newsPage)},newsBar=()=>{const turn=[],row=(k,name)=>{const l=newsAll(k).slice(0,3);if(!l.length)return null;const m=el("button","nwm",el("b","",name),ic("M9 5l7 7-7 7")),w=el("div","nwv"),one=x=>{const b=el("button","nwr",el("span","",nShort(x[1])),nNew(x),el("small","",md(x[2].slice(0,10))));b.onclick=()=>postOf(x);return b};let i=0;m.onclick=()=>newsGo(k);w.append(one(l[0]));
  if(l.length>1)turn.push(()=>{const a=w.lastChild,n=one(l[i=(i+1)%l.length]);n.classList.add("in");w.append(n);n.offsetHeight;n.classList.remove("in");a.classList.add("up");setTimeout(()=>a.remove(),620)});return el("div","nwc",m,w)},a=row("회전","회전 • 반품 공지"),c=row("공지","본사 공지"),s=a||c?el("section","nwx",a,c):null;
- if(turn.length){const t=setInterval(()=>{if(!s.isConnected)return clearInterval(t);if(!document.hidden&&!$("dl").open&&!$("side").open)turn.forEach(f=>f())},4000)}return s};
+ if(SET.roll&&turn.length){const t=setInterval(()=>{if(!s.isConnected)return clearInterval(t);if(!document.hidden&&!$("dl").open&&!$("side").open)turn.forEach(f=>f())},4000)}return s};
 const newsPage=()=>{T("공지");const l=newsAll(nkind);return[seg([["공지",`본사 공지 ${newsAll("공지").length}`],["회전",`회전 • 반품 공지 ${newsAll("회전").length}`]],nkind,k=>{nkind=k;back()}),l.length?el("section","card rvl npl",...l.map(x=>{const[t,k]=x[1].split(" #"),b=el("button","",el("span","",el("strong","",nShort(t),nNew(x)),el("small",NEWS[k]&&k!=="담음"&&k!=="없음"?"no":"",x[3]==="공지"?nTag(t):NEWS[k]||"")),el("em","",md(x[2].slice(0,10))));b.onclick=()=>postOf(x);if(x[3]==="공지")return b;const w=rFor(rHq(),x),got=w.length?[]:rFor(allRot(),x),old=w.length&&w.every(r=>r.due<today())||got.length;if(old)b.querySelector("small").textContent=md(x[2].slice(0,10));if(!w.length&&!got.length)return b;let a;if(w.length>1){a=el("button","rld","불러오기");a.onclick=()=>{rkind=w[0].kind;home("rot")}}else if(w.length)a=rLoad(w[0],"rld"+(old?" on":""));else{a=el("button","rld on","목록 보기");a.onclick=()=>rOpen(got[0])}return el("div","nrw",b,a)})):el("p","msg t","지난달부터 올라온 공지가 없어요.")]};
 // 회전 • 반품의 첫 화면: 담겨 있는 것에서 고른 뒤에만 상품 목록이 나온다. 매장 컴퓨터가 읽어 둔 새 회전장은 위에, 못 읽은 것은 까닭과 함께
 const rotPick=(ks,all,ad)=>{const w=rWait().filter(r=>r.kind===rkind),bad=newsAll("회전").filter(x=>/잠김|직접|로그인/.test(x[1].split(" #")[1]||"")&&(/회전/.test(x[1])?"회전":"반품")===rkind&&!rFor(allRot(),x).length&&Date.now()-Date.parse(x[2].slice(0,10))<12096e5),l=[...all].sort((a,b)=>(a.due<today())-(b.due<today())||(a.due<b.due?-1:1)*(a.due<today()?-1:1));
@@ -1007,10 +1008,11 @@ const prtPop=(I,fill)=>{const k=fill?"b":"a",n=prtRows(I,fill?["필업"]:["초�
 async function prtGo(I,fill){const l=prtDraw(I,fill),nm=(fill?"필업_":"초도컬러추가_")+I.date.replace(/-/g,"");if(matchMedia("(pointer:coarse)").matches)return shareF(new File(prtPdf(l),nm+".pdf",{type:"application/pdf"}));
  document.querySelector("#prn")?.remove();const d=el("div","",...l.map(u=>{const i=new Image();i.src=u;return i})),t=document.title;d.id="prn";document.body.append(d);await Promise.all([...d.children].map(i=>i.decode()));document.title=nm;addEventListener("afterprint",()=>{document.title=t;d.remove()},{once:true});print()}
 const prtBar=I=>{const has=k=>I.rows.some(r=>k.includes(r[0])),mk=(t,f)=>{const b=el("button","",ic("M7 9V4h10v5M7 18H4V9h16v9h-3","M7 14h10v6H7z"),el("span","",t));b.onclick=()=>prtAsk(async()=>{if(WEB&&API&&matchMedia("(pointer:coarse)").matches)return prtPop(I,f);b.disabled=true;await wait(30);try{await prtGo(I,f)}catch(e){tell("리스트를 만들지 못했어요. 다시 눌러 주세요.")}b.disabled=false});return b};return el("div","prt",has(["초도","컬러추가"])?mk("초도·컬러추가 뽑기",0):null,has(["필업"])?mk("필업 뽑기",1):null)};
-const TAB={set(){return[el("section","card sets",...SETS.map(([k,t])=>{const b=el("button","sw",t,el("i"));b.setAttribute("role","switch");b.setAttribute("aria-checked",SET[k]);b.onclick=()=>{SET[k]=!SET[k];store.set("set",SET);b.setAttribute("aria-checked",SET[k]);setUp()};return b}))]},
+const TAB={set(){const mv=el("button","sw","바코드 버튼 처음 자리로"),re=el("button","sw","새로고침",el("small","",D?`재고 ${at()}`:""));mv.hidden=!SET.fab;mv.onclick=()=>{store.set("fab",null);$("fab").style.cssText="";mv.replaceChildren("바코드 버튼 처음 자리로",el("small","","옮겼어요"))};re.onclick=()=>{re.disabled=true;location.reload()};
+  return[el("section","card sets",...SETS.map(([k,t])=>{const b=el("button","sw",t,el("i"));b.setAttribute("role","switch");b.setAttribute("aria-checked",SET[k]);b.onclick=()=>{SET[k]=!SET[k];store.set("set",SET);b.setAttribute("aria-checked",SET[k]);setUp();if(k==="fab")mv.hidden=!SET.fab};return b})),el("section","card sets",mv,re)]},
 menu(){fgo=fop="";irank=false;redo=()=>paint(TAB.menu);
   const f=opens(el("button","",ic("M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13","M15.500 15.500L20.500 20.500"),el("span","","스타일코드, 이름, 자리")),"find"),b=el("button","scn",SCAN(),"바코드");f.setAttribute("aria-label","상품 찾기");b.setAttribute("aria-label","바코드 스캔");b.onclick=()=>start();pullRcv();pullRot();pullPosts();const no=warn();
-  return[el("div","menu",noD?noData():null,newsBar(),el("div","fnd",f,b),no?el("div","warn",ic("M12 4L3 20h18z","M12 10v4.500M12 17.300v.2"),el("span","",el("b","",no[0]),no[1])):null,el("div","sq",...menus().filter(m=>m[0]!=="news").map(([t,name,a,c])=>opens(el("button","",ic(a,c),el("span","",name)),t))),
+  return[el("div","menu",noD?noData():null,newsBar(),el("div","fnd",f,b),no?el("div","warn",ic("M12 4L3 20h18z","M12 10v4.500M12 17.300v.2"),el("span","",el("b","",no[0]),no[1])):null,el("div","sq",...[...menus().filter(m=>m[0]!=="news"),SETM].map(([t,name,a,c])=>opens(el("button","",ic(a,c),el("span","",name)),t))),
    D?el("p","asof",`재고 ${at()} 기준`):null)]},
  find(){$("q").value=qv;const l=seen.map(c=>D&&BY[c]).filter(Boolean),w=D?waits().filter(m=>BY[m.code]&&(!WEB||stuck(m))):[];redo=()=>paint(TAB.find);
   const row=m=>{const b=el("button","row",el("span","",el("strong","",m.code),el("small","",m.name),el("small",stuck(m)?"err":"",sayOf(m)+(m.note?". "+m.note:""))),el("em","to"+(m.to.length<6?"":" t"),el("small","",`${m.field} ${m.from||"없음"} →`),m.to));b.onclick=()=>go(()=>styleOf(m.code));return b};
@@ -1200,7 +1202,7 @@ async function start(c){
  // 가장 선명한 화면(4K)을 받고 2배로 당긴다. 한 뼘쯤 떨어져도 가는 막대가 뭉개지지 않는다
  hz=cap.zoom?.max>=2?{t:track,min:cap.zoom.min,max:cap.zoom.max,now:1}:null;zoomTo(zm,1);
  $("lamp").hidden=!cap.torch;$("lamp").setAttribute("aria-pressed","false");
- $("lamp").onclick=()=>{if($("lamp").moved)return;const on=$("lamp").getAttribute("aria-pressed")!=="true";track.applyConstraints({advanced:[{torch:on}]}).then(()=>$("lamp").setAttribute("aria-pressed",on),()=>{$("lamp").hidden=true})};
+ $("lamp").onclick=()=>{if($("lamp").moved)return;const on=$("lamp").getAttribute("aria-pressed")!=="true";track.applyConstraints({advanced:[{torch:on}]}).then(()=>$("lamp").setAttribute("aria-pressed",on),()=>{$("lamp").hidden=true})};if(cap.torch&&SET.lamp){$("lamp").moved=false;$("lamp").onclick()}
  v.srcObject=stream;$("scan").hidden=false;mark();view("scan");document.body.toggleAttribute("data-look",!mv&&!bx&&!fx);fx?paint(fixOf):bx?paint(bx.mx?mvsOf:putOf):mv?paint(moveOf):show();$("box").className="";$("hint").textContent=mv||bx||fx?nextHint():"바코드나 QR을 맞춰 주세요";scrollTo(0,0);
  v.play().catch(()=>{});
  try{await reader();if(me===run)await look(me,v)}catch(e){if(me===run)shut(e?.message==="TOOL"?"바코드 읽는 도구를 못 불러왔어요. 인터넷을 확인하고 다시 눌러 주세요.":"읽다가 멈췄어요. 다시 눌러 주세요.")}}
